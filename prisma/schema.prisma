@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL") // 默认是 "file:./dev.db"
+}
+
+// 1. 用户表 (包含博主与评论用户)
+model User {
+  id            Int       @id @default(autoincrement())
+  nickname      String
+  email         String?   // 选填，用于获取 Gravatar
+  avatarUrl     String?   // QQ/GitHub/默认二次元头像
+  qqOpenId      String?   @unique
+  githubOpenId  String?   @unique
+  role          String    @default("USER") // "ADMIN" 或 "USER"
+  createdAt     DateTime  @default(now())
+  lastLoginAt   DateTime  @default(now())
+  comments      Comment[]
+}
+
+// 2. 分类表
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  desc      String?
+  sort      Int       @default(0)
+  createdAt DateTime  @default(now())
+  articles  Article[]
+}
+
+// 3. 标签表
+model Tag {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  color     String?   // 标签的柔和低饱和度颜色
+  createdAt DateTime  @default(now())
+  articles  Article[] // Prisma 会自动处理多对多中间表
+}
+
+// 4. 文章表
+model Article {
+  id        Int       @id @default(autoincrement())
+  title     String
+  coverUrl  String?
+  content   String    // Markdown 源码
+  htmlCache String?   // 预渲染的 HTML 缓存（提高前台加载速度）
+  views     Int       @default(0)
+  isTop     Boolean   @default(false)
+  status    String    @default("PUBLISHED") // PUBLISHED / DRAFT
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  categoryId Int?
+  category   Category? @relation(fields: [categoryId], references: [id])
+  tags       Tag[]
+  comments   Comment[]
+  summary   String?   // 允许为空的摘要字段
+}
+
+// 5. 评论表 (支持楼中楼)
+model Comment {
+  id          Int       @id @default(autoincrement())
+  content     String
+  status      String    @default("APPROVED") // PENDING(待审核) / APPROVED(通过) / REJECTED(拒绝)
+  likes       Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  // 匿名用户信息（未登录时）
+  guestName   String?
+  guestEmail  String?
+ 
+  // 身份标识
+  ua          String?   // 存储：Windows · Chrome
+  ip          String?   // 存储：用户IP
+  avatar      String?   // 存储：/touxiang/tou1.png
+  replyTo     String?   // 存储：被回复人的昵称，用于显示 @某某
+
+  articleId   Int
+  article     Article   @relation(fields: [articleId], references: [id])
+  userId      Int?
+  user        User?     @relation(fields: [userId], references: [id])
+  
+  parentId    Int?
+  parent      Comment?  @relation("CommentToComment", fields: [parentId], references: [id], onDelete: Cascade)
+  replies     Comment[] @relation("CommentToComment")
+}
+
+// 6. 音乐表 (贴合 FLAC 需求)
+model Track {
+  id            Int      @id @default(autoincrement())
+  title         String
+  artist        String?
+  album         String?
+  duration      Int      @default(0) // 时长(秒)
+  coverUrl      String?  // 压缩后的 webp 封面相对路径
+  filePath      String   @unique     // FLAC 文件绝对路径
+  lyricText     String?  // 存储 FLAC 内嵌的 LRC 格式文本
+  isPublic      Boolean  @default(true)
+  sort          Int      @default(0)
+  scannedAt     DateTime @default(now())
+  // 🏷️ AI 打标：风格 / 情绪 / 场景 / 语种 / 能量
+  genre         String?  // 主风格：华语流行、民谣、摇滚、说唱、R&B…
+  moods         String?  // 情绪标签，逗号分隔：治愈,安静,伤感…
+  scenes        String?  // 适用场景，逗号分隔：深夜,通勤,看书…
+  language      String?  // 语种：华语/粤语/英语/纯音乐
+  energy        Int?     // 能量 1-5，1 最安静，5 最激烈
+}

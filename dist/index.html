@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🌸 我的二次元小屋</title>
+    
+    <!-- 引入圆润英文字体和霞鹜文楷 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=LXGW+WenKai+TC:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- 管理令牌 + AI 播放控制注入（无需重新构建前端） -->
+    <script>
+      (function () {
+        var TOKEN_KEY = 'admin_token';
+        function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+        function isApi(url) { return String(url || '').indexOf('/api/') !== -1; }
+
+        // 捕获播放器的 Audio 实例，作为 window.__music 不可用时的兜底
+        var OrigAudio = window.Audio;
+        if (OrigAudio) {
+          window.__audioEls = [];
+          var Wrapped = function (src) {
+            var a = new OrigAudio(src);
+            try { window.__audioEls.push(a); } catch (e) {}
+            return a;
+          };
+          Wrapped.prototype = OrigAudio.prototype;
+          window.Audio = Wrapped;
+        }
+
+        // Vue ref 解包（window.__music 里的 playlist 是 Ref 对象，不是数组）
+        function unwrap(v) {
+          return v && typeof v === 'object' && 'value' in v ? v.value : v;
+        }
+        function playlistOf(m) {
+          return unwrap(m && m.playlist) || [];
+        }
+
+        // 执行后端下发的播放指令
+        function applyAction(a) {
+          try {
+            if (!a || !a.type) return;
+            var m = window.__music;
+            var list = playlistOf(m);
+
+            if (a.type === 'play') {
+              if (m && list.length) {
+                var idx = -1;
+                for (var i = 0; i < list.length; i++) {
+                  if (list[i].id === a.trackId) { idx = i; break; }
+                }
+                if (idx >= 0) {
+                  m.playTrack(idx);
+                  console.log('[sakura] 播放:', list[idx].title);
+                  return;
+                }
+              }
+              if (m && !list.length) {
+                // 歌单还没加载完，等一会儿再试
+                var tries = 0;
+                var timer = setInterval(function () {
+                  tries++;
+                  var mm = window.__music;
+                  var ll = playlistOf(mm);
+                  for (var j = 0; j < ll.length; j++) {
+                    if (ll[j].id === a.trackId) {
+                      clearInterval(timer);
+                      mm.playTrack(j);
+                      console.log('[sakura] 播放:', ll[j].title);
+                      return;
+                    }
+                  }
+                  if (tries > 40) clearInterval(timer);
+                }, 250);
+                return;
+              }
+              // 兜底：直接操作 audio 元素
+              var el = window.__audioEls && window.__audioEls[0];
+              if (el) {
+                el.src = '/api/music/stream/' + a.trackId;
+                el.play().catch(function (e) { console.warn('[sakura] 播放被拦截:', e && e.message); });
+                console.log('[sakura] 直达 audio 播放 track', a.trackId);
+              }
+              return;
+            }
+
+            if (a.type === 'next') {
+              if (m && m.nextTrack) m.nextTrack();
+              return;
+            }
+
+            if (a.type === 'pause') {
+              if (m && m.togglePlay) m.togglePlay();
+            }
+          } catch (e) {
+            console.warn('[sakura] applyAction 失败:', e && e.message);
+          }
+        }
+
+        // 方便在控制台手动测试：__sakura.play(69) / __sakura.next() / __sakura.pause()
+        window.__sakura = {
+          play: function (id) { applyAction({ type: 'play', trackId: Number(id) }); },
+          next: function () { applyAction({ type: 'next' }); },
+          pause: function () { applyAction({ type: 'pause' }); },
+          state: function () {
+            var m = window.__music;
+            var a = window.__audioEls && window.__audioEls[0];
+            return {
+              store: !!m,
+              count: playlistOf(m).length,
+              title: m ? unwrap(m.currentTrack && m.currentTrack.title) : null,
+              isPlaying: m ? unwrap(m.isPlaying) : null,
+              paused: a ? a.paused : null,
+              src: a ? a.src : null,
+            };
+          },
+        };
+
+        // 从 SSE 流里嗅探 action（与前端自身的 content 解析互不影响）
+        function watchStream(res) {
+          try {
+            var copy = res.clone();
+            var reader = copy.body.getReader();
+            var decoder = new TextDecoder('utf-8');
+            var buf = '';
+            function pump() {
+              reader.read().then(function (chunk) {
+                if (chunk.done) return;
+                buf += decoder.decode(chunk.value, { stream: true });
+                var lines = buf.split('\n');
+                buf = lines.pop() || '';
+                for (var i = 0; i < lines.length; i++) {
+                  var line = lines[i].trim();
+                  if (line.indexOf('data: ') !== 0) continue;
+                  var raw = line.slice(6).trim();
+                  if (!raw || raw === '[DONE]') continue;
+                  try {
+                    var data = JSON.parse(raw);
+                    if (data && data.action) applyAction(data.action);
+                  } catch (e) {}
+                }
+                pump();
+              }).catch(function () {});
+            }
+            pump();
+          } catch (e) {}
+        }
+
+        // fetch 拦截：加管理令牌 + 监听 AI 播放指令
+        var origFetch = window.fetch;
+        if (origFetch) {
+          window.fetch = function (input, init) {
+            init = init || {};
+            var url = typeof input === 'string' ? input : (input && input.url) || '';
+            if (isApi(url)) {
+              var t = token();
+              if (t) {
+                var h = new Headers(init.headers || (input && input.headers) || {});
+                if (!h.has('X-Admin-Token')) h.set('X-Admin-Token', t);
+                init.headers = h;
+              }
+            }
+            var promise = origFetch.call(this, input, init);
+            if (String(url).indexOf('/api/ai/chat') !== -1) {
+              return promise.then(function (res) {
+                try { if (res && res.body && res.clone) watchStream(res); } catch (e) {}
+                return res;
+              });
+            }
+            return promise;
+          };
+        }
+
+        // XHR 拦截：加管理令牌
+        var oo = XMLHttpRequest.prototype.open, os = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open = function (m, u) { this.__u = u; return oo.apply(this, arguments); };
+        XMLHttpRequest.prototype.send = function () {
+          try {
+            var t = token();
+            if (t && isApi(this.__u)) this.setRequestHeader('X-Admin-Token', t);
+          } catch (e) {}
+          return os.apply(this, arguments);
+        };
+
+        // 首次进入 /admin 时提示输入令牌
+        if (location.pathname.indexOf('/admin') === 0 && !token()) {
+          var input = window.prompt('请输入管理令牌（ADMIN_TOKEN）');
+          if (input) { try { localStorage.setItem(TOKEN_KEY, input.trim()); } catch (e) {} }
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-DiIvKGFj.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DwcLg_Df.css">
+  </head>
+  <body>
+    <!-- Vue 核心挂载点 -->
+    <div id="app"></div>
+    <!-- Vite 入口脚本 -->
+  </body>
+</html>

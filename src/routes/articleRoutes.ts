@@ -1,0 +1,46 @@
+import { Router } from 'express';
+import { articleController } from '../controllers/articleController';
+import { categoryController } from '../controllers/categoryController';
+import { tagController } from '../controllers/tagController';
+import { commentController } from '../controllers/commentController';
+import { uploadHandler } from '../controllers/uploadController';
+import { optionalAdmin, requireAdmin } from '../middleware/auth';
+import { rateLimit } from '../middleware/security';
+import { config } from '../config';
+
+const router = Router();
+
+// === 文章相关 ===
+router.get('/articles', optionalAdmin, articleController.getList);
+router.get('/articles/:id', optionalAdmin, articleController.getDetail);
+router.post('/articles', requireAdmin, articleController.create);
+router.put('/articles/:id', requireAdmin, articleController.update);
+router.delete('/articles/:id', requireAdmin, articleController.delete);
+
+// 图片上传：仅管理员，限流 + 类型/大小限制
+router.post(
+  '/upload',
+  requireAdmin,
+  rateLimit('upload', config.rateLimit.upload.windowMs, config.rateLimit.upload.max),
+  uploadHandler,
+);
+
+// === 评论 ===
+router.get('/articles/:articleId/comments', commentController.getList);
+router.post(
+  '/articles/:articleId/comments',
+  rateLimit('comment', config.rateLimit.comment.windowMs, config.rateLimit.comment.max),
+  commentController.create,
+);
+router.get('/comments/all', requireAdmin, commentController.getAll);
+router.delete('/comments/:id', requireAdmin, commentController.delete);
+
+// === 分类 ===
+router.get('/categories', categoryController.getList);
+router.post('/categories', requireAdmin, categoryController.create);
+router.delete('/categories/:id', requireAdmin, categoryController.delete);
+
+// === 标签 ===
+router.get('/tags', tagController.getList);
+
+export default router;

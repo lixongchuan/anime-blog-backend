@@ -1,0 +1,41 @@
+services:
+  anime-blog:
+    build: .
+    container_name: magic-anime-blog
+    # 只监听本机，公网访问统一走 Caddy（避免绕过反代直连 3000）
+    ports:
+      - "127.0.0.1:3000:3000"
+    # 所有密钥/模型配置都放在 .env 里，改完重启即可
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:/app/data/dev.db
+    volumes:
+      # 1. 文章、评论、分类等数据库记录永久保存
+      - ./blog-data/database:/app/data
+      # 2. Markdown 粘贴的图片永久保存
+      - ./blog-data/uploads:/app/public/uploads
+      # 3. 🎵 用户自主挂载的音乐库（真实 FLAC 在 /var/www/storage/music）
+      - /var/www/storage/music:/app/public/music
+      # 4. AI 扫描生成的音乐封面永久保存
+      - ./blog-data/covers:/app/public/covers
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/ping').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: always

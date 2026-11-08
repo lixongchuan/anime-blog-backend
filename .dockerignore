@@ -1,0 +1,21 @@
+node_modules
+.env
+dist-server
+
+# 🛑 拦截本地所有的开发数据和测试媒体文件！
+data/
+prisma/*.db
+prisma/*.db-journal
+test-music/
+public/uploads/*
+public/covers/*
+public/music/*
+
+# ✅ 但要保留初始化的基础文件 (例如你自带的随机头像)
+!public/touxiang/tou*.png
+# 容器镜像里不需要宿主机数据/源码控制文件
+blog-data/
+.git/
+backups/
+docs/
+*.log
