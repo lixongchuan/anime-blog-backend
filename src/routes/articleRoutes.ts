@@ -10,6 +10,11 @@ import { config } from '../config';
 
 const router = Router();
 
+// === 管理端令牌校验（供前端登录使用）===
+router.get('/admin/verify', requireAdmin, (_req, res) => {
+  res.json({ success: true, data: { ok: true } });
+});
+
 // === 文章相关 ===
 router.get('/articles', optionalAdmin, articleController.getList);
 router.get('/articles/:id', optionalAdmin, articleController.getDetail);
