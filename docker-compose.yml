@@ -20,6 +20,8 @@ services:
       - /var/www/storage/music:/app/public/music
       # 4. AI 扫描生成的音乐封面永久保存
       - ./blog-data/covers:/app/public/covers
+      # 5. 转码后的 Web 流媒体缓存（AAC m4a，原始 FLAC 不动）
+      - /var/www/storage/music-web:/app/music-web:ro
     init: true
     security_opt:
       - no-new-privileges:true

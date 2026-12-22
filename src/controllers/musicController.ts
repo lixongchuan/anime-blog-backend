@@ -2,6 +2,29 @@ import { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import prisma from '../utils/prisma';
+import { config } from '../config';
+
+/**
+ * 优先使用转码后的 Web 流媒体缓存（AAC .m4a）：
+ * 原始 FLAC 是 24bit/96kHz（单曲 80MB+ 且内嵌 6MB 封面），浏览器需要下载很久才能出声。
+ */
+function resolveStreamFile(sourcePath: string): { filePath: string; contentType: string } {
+  const rel = path.relative('/app/public/music', sourcePath);
+  if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) {
+    const base = rel.replace(/\.[^.]+$/, '');
+    // 优先 MP3（全浏览器兼容），其次 m4a
+    for (const [ext, type] of [['.mp3', 'audio/mpeg'], ['.m4a', 'audio/mp4']] as const) {
+      const cached = path.join(config.musicStreamRoot, base + ext);
+      if (fs.existsSync(cached)) {
+        return { filePath: cached, contentType: type };
+      }
+    }
+  }
+  const ext = path.extname(sourcePath).toLowerCase();
+  const contentType =
+    ext === '.m4a' || ext === '.mp4' ? 'audio/mp4' : ext === '.mp3' ? 'audio/mpeg' : 'audio/flac';
+  return { filePath: sourcePath, contentType };
+}
 
 export const musicController = {
   /**
@@ -22,7 +45,8 @@ export const musicController = {
         return;
       }
 
-      const stat = fs.statSync(track.filePath);
+      const { filePath, contentType } = resolveStreamFile(track.filePath);
+      const stat = fs.statSync(filePath);
       const fileSize = stat.size;
       const range = req.headers.range;
 
@@ -31,16 +55,23 @@ export const musicController = {
         const parts = range.replace(/bytes=/, '').split('-');
         const start = parseInt(parts[0], 10);
         const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
-        const chunksize = end - start + 1;
+        if (!Number.isFinite(start) || start < 0 || start >= fileSize) {
+          res
+            .writeHead(416, { 'Content-Range': `bytes */${fileSize}` })
+            .end();
+          return;
+        }
+        const safeEnd = Math.min(Number.isFinite(end) ? end : fileSize - 1, fileSize - 1);
+        const chunksize = safeEnd - start + 1;
 
-        const file = fs.createReadStream(track.filePath, { start, end });
-        
+        const file = fs.createReadStream(filePath, { start, end: safeEnd });
+
         // 关键 Header，告诉浏览器我们在分段传输
         const head = {
-          'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+          'Content-Range': `bytes ${start}-${safeEnd}/${fileSize}`,
           'Accept-Ranges': 'bytes',
           'Content-Length': chunksize,
-          'Content-Type': 'audio/flac', // 适配你的 FLAC 格式
+          'Content-Type': contentType,
         };
 
         res.writeHead(206, head);
@@ -48,11 +79,12 @@ export const musicController = {
       } else {
         // 如果没有 Range，直接返回整个文件（部分老旧浏览器行为）
         const head = {
+          'Accept-Ranges': 'bytes',
           'Content-Length': fileSize,
-          'Content-Type': 'audio/flac',
+          'Content-Type': contentType,
         };
         res.writeHead(200, head);
-        fs.createReadStream(track.filePath).pipe(res);
+        fs.createReadStream(filePath).pipe(res);
       }
     } catch (error) {
       console.error('Audio Stream Error:', error);

@@ -43,6 +43,10 @@ export const config = {
   // 前端 /admin 的口令（默认 sakura），验证通过后由后端下发 ADMIN_TOKEN
   adminPassword: (process.env.ADMIN_PASSWORD || 'sakura').trim(),
 
+  /* ---------- 音乐流媒体 ---------- */
+  // 存放 Web 友好转码缓存（AAC .m4a）的根目录，映射自 /var/www/storage/music-web
+  musicStreamRoot: (process.env.MUSIC_STREAM_ROOT || '/app/music-web').trim(),
+
   /* ---------- 反向代理 / CORS ---------- */
   trustProxy: ['1', 'true', 'yes'].includes((process.env.TRUST_PROXY || '').toLowerCase()),
   corsOrigins: list(process.env.SITE_ORIGINS),
