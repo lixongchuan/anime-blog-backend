@@ -16,6 +16,15 @@ function safeEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(ab, bb);
 }
 
+/** 校验管理口令（前端 /admin 登录使用），恒定时间比较 */
+export function verifyAdminPassword(input: string): boolean {
+  if (!input) return false;
+  const a = Buffer.from(input);
+  const b = Buffer.from(config.adminPassword);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 export function isAdminRequest(req: Request): boolean {
   if (!config.adminToken) return false;
   const supplied = readToken(req);

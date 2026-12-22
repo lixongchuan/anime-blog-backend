@@ -40,6 +40,8 @@ export const config = {
 
   /* ---------- 管理端鉴权 ---------- */
   adminToken: (process.env.ADMIN_TOKEN || '').trim(),
+  // 前端 /admin 的口令（默认 sakura），验证通过后由后端下发 ADMIN_TOKEN
+  adminPassword: (process.env.ADMIN_PASSWORD || 'sakura').trim(),
 
   /* ---------- 反向代理 / CORS ---------- */
   trustProxy: ['1', 'true', 'yes'].includes((process.env.TRUST_PROXY || '').toLowerCase()),

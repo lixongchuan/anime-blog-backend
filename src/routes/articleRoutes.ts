@@ -4,11 +4,23 @@ import { categoryController } from '../controllers/categoryController';
 import { tagController } from '../controllers/tagController';
 import { commentController } from '../controllers/commentController';
 import { uploadHandler } from '../controllers/uploadController';
-import { optionalAdmin, requireAdmin } from '../middleware/auth';
+import { optionalAdmin, requireAdmin, verifyAdminPassword } from '../middleware/auth';
 import { rateLimit } from '../middleware/security';
 import { config } from '../config';
 
 const router = Router();
+
+// === 管理端登录：校验口令（默认 sakura），通过后下发管理令牌 ===
+router.post('/admin/login', rateLimit('login', 60_000, 10), (req, res) => {
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (!verifyAdminPassword(password)) {
+    return res.status(401).json({ success: false, message: '口令错误，结界拒绝了你的请求' });
+  }
+  if (!config.adminToken) {
+    return res.status(503).json({ success: false, message: '请在 .env 中配置 ADMIN_TOKEN 后重启服务' });
+  }
+  return res.json({ success: true, data: { token: config.adminToken } });
+});
 
 // === 管理端令牌校验（供前端登录使用）===
 router.get('/admin/verify', requireAdmin, (_req, res) => {
