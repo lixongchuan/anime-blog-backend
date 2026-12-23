@@ -1,0 +1,172 @@
+[
+  {
+    "id": "apple-sleep-schedule",
+    "topic": "睡眠作息与就寝计划",
+    "category": "健康",
+    "tool": "iPhone 健康",
+    "platforms": "iPhone",
+    "allowed_domains": [
+      "support.apple.com"
+    ],
+    "source_urls": [
+      "https://support.apple.com/zh-cn/guide/iphone/set-up-sleep-iphaf56dceb4/ios",
+      "https://support.apple.com/guide/iphone/set-up-sleep-iphaf56dceb4/ios"
+    ]
+  },
+  {
+    "id": "apple-watch-sleep",
+    "topic": "Apple Watch 睡眠跟踪与 iPhone 睡眠功能",
+    "category": "健康",
+    "tool": "Apple Watch / iPhone 健康",
+    "platforms": "iPhone + Apple Watch",
+    "allowed_domains": [
+      "support.apple.com"
+    ],
+    "source_urls": [
+      "https://support.apple.com/zh-cn/108906"
+    ]
+  },
+  {
+    "id": "google-health-sleep",
+    "topic": "用 Google Health 记录并查看睡眠",
+    "category": "健康",
+    "tool": "Google Health / Fitbit",
+    "platforms": "iPhone / Android",
+    "allowed_domains": [
+      "support.google.com"
+    ],
+    "source_urls": [
+      "https://support.google.com/googlehealth/answer/14236407?hl=zh-Hans"
+    ]
+  },
+  {
+    "id": "google-health-sleep-score",
+    "topic": "看懂智能手表/手环的睡眠得分",
+    "category": "健康",
+    "tool": "Google Health / Fitbit",
+    "platforms": "iPhone / Android",
+    "allowed_domains": [
+      "support.google.com"
+    ],
+    "source_urls": [
+      "https://support.google.com/googlehealth/answer/14236513?hl=zh-Hans"
+    ]
+  },
+  {
+    "id": "google-health-fitness-goals",
+    "topic": "运动目标与每日活动量追踪",
+    "category": "健康",
+    "tool": "Google Health / Fitbit",
+    "platforms": "iPhone / Android",
+    "allowed_domains": [
+      "support.google.com"
+    ],
+    "source_urls": [
+      "https://support.google.com/googlehealth/answer/14236914?hl=zh-Hans"
+    ]
+  },
+  {
+    "id": "google-health-workout-sync",
+    "topic": "运动时实时同步心率与锻炼数据",
+    "category": "健康",
+    "tool": "Google Health / Fitbit",
+    "platforms": "iPhone / Android",
+    "allowed_domains": [
+      "support.google.com"
+    ],
+    "source_urls": [
+      "https://support.google.com/googlehealth/answer/16577503?hl=zh-Hans"
+    ]
+  },
+  {
+    "id": "google-health-nutrition",
+    "topic": "记录饮食营养与每日饮水量",
+    "category": "健康",
+    "tool": "Google Health / Fitbit",
+    "platforms": "iPhone / Android",
+    "allowed_domains": [
+      "support.google.com"
+    ],
+    "source_urls": [
+      "https://support.google.com/googlehealth/answer/14237210?hl=zh-Hans"
+    ]
+  },
+  {
+    "id": "google-health-medical-records",
+    "topic": "把医疗记录同步到手机健康应用",
+    "category": "健康",
+    "tool": "Google Health",
+    "platforms": "iPhone / Android",
+    "allowed_domains": [
+      "support.google.com"
+    ],
+    "source_urls": [
+      "https://support.google.com/googlehealth/answer/16998660?hl=zh-Hans"
+    ]
+  },
+  {
+    "id": "xiaomi-ac-self-clean",
+    "topic": "空调自清洁功能的正确用法与注意",
+    "category": "生活",
+    "tool": "小米 / 米家空调",
+    "platforms": "空调遥控器 / 米家 App",
+    "allowed_domains": [
+      "cnbj1.fds.api.mi-img.com"
+    ],
+    "source_urls": [
+      "https://cdn.cnbj1.fds.api.mi-img.com/ics-resources/articles/6098a19cbd1797fb3ed24ce9.html"
+    ]
+  },
+  {
+    "id": "windows-device-driver-update",
+    "topic": "电脑硬件与驱动更新：用设备管理器更新驱动",
+    "category": "电脑",
+    "tool": "Windows 设备管理器",
+    "platforms": "Windows 10 / 11",
+    "allowed_domains": [
+      "support.microsoft.com"
+    ],
+    "source_urls": [
+      "https://support.microsoft.com/zh-cn/windows/hardware/drivers/update-drivers-through-device-manager-in-windows"
+    ]
+  },
+  {
+    "id": "oura-sleep-score",
+    "topic": "智能戒指的睡眠得分与作息观察",
+    "category": "健康",
+    "tool": "Oura Ring",
+    "platforms": "iOS / Android",
+    "allowed_domains": [
+      "ouraring.com"
+    ],
+    "source_urls": [
+      "https://ouraring.com/blog/sleep-score/"
+    ]
+  },
+  {
+    "id": "chrome-sync",
+    "topic": "浏览器书签、密码在多设备间同步",
+    "category": "电脑",
+    "tool": "Google Chrome",
+    "platforms": "Windows / macOS / Android / iOS",
+    "allowed_domains": [
+      "support.google.com"
+    ],
+    "source_urls": [
+      "https://support.google.com/chrome/answer/165139?hl=zh-Hans"
+    ]
+  },
+  {
+    "id": "chrome-lock-lost-device",
+    "topic": "手机或电脑丢失后远程锁定与清空",
+    "category": "安全",
+    "tool": "Google Chrome / Google 账号",
+    "platforms": "Windows / macOS / Android / iOS",
+    "allowed_domains": [
+      "support.google.com"
+    ],
+    "source_urls": [
+      "https://support.google.com/chrome/answer/7177579?hl=zh-Hans"
+    ]
+  }
+]

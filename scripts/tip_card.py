@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import re
 from pathlib import Path
@@ -419,12 +420,20 @@ def render_tip_card(tip: dict[str, Any], index: int, total: int, out_path: Path)
     out_path.write_text("".join(parts), encoding="utf-8")
 
 
+def tip_fingerprint(tip: dict[str, Any]) -> str:
+    raw = "|".join(
+        str(tip.get(key) or "")
+        for key in ("id", "title", "tool", "scene", "tip")
+    )
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:8]
+
+
 def generate_tip_cards(date_compact: str, tips: list[dict[str, Any]], out_dir: Path) -> list[str]:
     out_dir.mkdir(parents=True, exist_ok=True)
     urls: list[str] = []
     total = len(tips)
     for idx, tip in enumerate(tips, start=1):
-        filename = f"{date_compact}-tips-{idx}.svg"
+        filename = f"{date_compact}-tips-{idx}-{tip_fingerprint(tip)}.svg"
         out_path = out_dir / filename
         render_tip_card(tip, idx, total, out_path)
         urls.append(f"/uploads/daily/{filename}")

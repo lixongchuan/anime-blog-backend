@@ -785,5 +785,221 @@
         "优化照片"
       ]
     }
+  },
+  {
+    "id": "apple-watch-sleep-tracking-setup",
+    "title": "设置 Apple Watch 睡眠跟踪以获取评分",
+    "tool": "Apple Watch / iPhone 健康 App",
+    "platforms": "iOS / watchOS",
+    "category": "健康",
+    "scene": "适合希望量化睡眠质量、了解睡眠阶段及规律性的用户。",
+    "steps": [
+      "确保 Apple Watch 电量至少 30% 且已启用“睡眠跟踪”，佩戴手表睡觉至少 1 小时。",
+      "在 iPhone 打开“健康”App，轻点“浏览”后选择“睡眠”，点击“开始使用”并按提示设置目标与定时。",
+      "次日早晨在“健康”App 的“睡眠”页面查看 0-100 分的睡眠评分及详细历史记录。"
+    ],
+    "tip": "佩戴需舒适贴合，过松会导致加速计记录过多活动影响数据准确性；亲子设置的手表不支持此功能。",
+    "source_label": "官方 Apple 支持 (中国)",
+    "source_url": "https://support.apple.com/zh-cn/108906",
+    "life": true,
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "健康 App",
+        "浏览标签",
+        "睡眠页面"
+      ]
+    },
+    "seed_id": "apple-watch-sleep",
+    "added_at": "2026-12-24"
+  },
+  {
+    "id": "google-health-manual-nap-log",
+    "title": "在 Google Health 应用中手动记录小睡时长",
+    "tool": "Google Health / Fitbit",
+    "platforms": "iPhone / Android",
+    "category": "健康",
+    "scene": "当设备未自动识别短暂午休，或需要补录历史小睡数据时。",
+    "steps": [
+      "打开 Google Health 应用，点击底部的“睡眠”标签页。",
+      "点击“睡眠时长”板块，再点击右上角的“添加”图标。",
+      "输入具体的日期、就寝时间和起床时间，最后点击“保存”。"
+    ],
+    "tip": "Fitbit 设备通常仅自动检测并记录时长至少达到 20 分钟的小睡，更短或漏记的情况需手动添加。",
+    "source_label": "Google Health帮助",
+    "source_url": "https://support.google.com/googlehealth/answer/14236407?hl=zh-Hans",
+    "life": true,
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "睡眠标签页",
+        "添加图标",
+        "保存记录"
+      ]
+    },
+    "seed_id": "google-health-sleep",
+    "added_at": "2026-12-24"
+  },
+  {
+    "id": "check-sleep-score-google-health",
+    "title": "在Google Health应用查看睡眠得分及细分指标",
+    "tool": "Google Health / Fitbit",
+    "platforms": "iPhone / Android",
+    "category": "健康",
+    "scene": "佩戴Fitbit或Pixel Watch睡觉后，通过手机应用分析睡眠质量并查看具体影响因素。",
+    "steps": [
+      "确保睡眠期间佩戴设备并在醒来时同步数据，打开 Google Health 应用并点按“睡眠”标签页。",
+      "依次点按“睡眠时长”和“得分”，即可查看综合睡眠分数；若需查看过往记录，可点击日历箭头切换时间段。",
+      "点按顶部的“周”“月”或“年”标签页选择时段，再点击“睡眠时长”或“睡眠质量”条状标签，查看构成得分的具体指标。"
+    ],
+    "tip": "多数用户平均得分在72-83之间，80分以上为良好。若感觉休息充分但得分低，建议关注长期趋势而非单次分数。",
+    "source_label": "Google Health帮助",
+    "source_url": "https://support.google.com/googlehealth/answer/14236513?hl=zh-Hans",
+    "life": true,
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "睡眠标签页",
+        "睡眠时长得分",
+        "细分指标视图"
+      ]
+    },
+    "seed_id": "google-health-sleep-score",
+    "added_at": "2026-12-24"
+  },
+  {
+    "id": "google-health-set-daily-goal",
+    "title": "在Google Health应用中设定每日步数目标",
+    "tool": "Google Health",
+    "platforms": "iPhone / Android",
+    "category": "健康",
+    "scene": "希望自定义每日运动量，通过手机应用直观查看进度并激励自己坚持锻炼的用户。",
+    "steps": [
+      "打开 Google Health 应用，点按“健康”标签页。",
+      "滚动到页面底部的“个人信息”区域，点按“目标”。",
+      "选择要修改的目标（如每日步数），输入新的数值后点按“设置目标”。"
+    ],
+    "tip": "默认目标为每天走10,000步。佩戴支持的设备达成目标时，设备会闪烁并振动提醒。",
+    "source_label": "Google Health帮助",
+    "source_url": "https://support.google.com/googlehealth/answer/14236914?hl=zh-Hans",
+    "life": true,
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "健康标签页",
+        "个人信息-目标",
+        "设置新数值"
+      ]
+    },
+    "seed_id": "google-health-fitness-goals",
+    "added_at": "2026-12-24"
+  },
+  {
+    "id": "pixel-watch-cycling-rts",
+    "title": "Pixel Watch骑车实时同步心率数据",
+    "tool": "Google Pixel Watch / Google Health",
+    "platforms": "Android 16+, Pixel Watch 4/5",
+    "category": "健康",
+    "scene": "骑行时通过手机通知实时查看手表传输的心率、速度等运动指标。",
+    "steps": [
+      "确保Pixel Watch 4或5与搭载Android 16及以上版本的手机配对，并安装Google Health应用。",
+      "在手表上打开“锻炼”应用，依次点按“骑车”图标和“播放”图标开始记录。",
+      "观察手机收到的持续性通知，其中显示距离、时长和心率；点按通知可进入应用查看详细界面。"
+    ],
+    "tip": "若手机与手表断开连接，实时同步选项会自动停用，但手表仍会继续本地追踪数据。",
+    "source_label": "Google Support",
+    "source_url": "https://support.google.com/googlehealth/answer/16577503?hl=zh-Hans",
+    "life": true,
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "手表启动骑行",
+        "手机接收通知",
+        "实时查看心率"
+      ]
+    },
+    "seed_id": "google-health-workout-sync",
+    "added_at": "2026-12-24"
+  },
+  {
+    "id": "google-health-water-tracking",
+    "title": "在Google Health应用记录每日饮水量",
+    "tool": "Google Health",
+    "platforms": "iPhone / Android",
+    "category": "健康",
+    "scene": "适合需要监控日常水分摄入、保持身体水合状态的用户。",
+    "steps": [
+      "打开 Google Health 应用，点按底部“健康”标签页。",
+      "在“重点关注项”下，依次点按“营养”、“添加”图标和“饮水量”。",
+      "输入摄入量，选择日期时间或使用预定义选项（如杯、瓶），最后点按“保存”。"
+    ],
+    "tip": "默认目标为男性3.7升/天，女性2.7升/天，可根据活动量调整。",
+    "source_label": "Google Health帮助",
+    "source_url": "https://support.google.com/googlehealth/answer/14237210?hl=zh-Hans",
+    "life": true,
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "健康标签页",
+        "添加饮水量",
+        "保存记录"
+      ]
+    },
+    "seed_id": "google-health-nutrition",
+    "added_at": "2026-12-24"
+  },
+  {
+    "id": "xiaomi-ac-self-clean",
+    "title": "小米空调自清洁功能操作指南",
+    "tool": "小米/米家空调",
+    "platforms": "空调遥控器 / 米家 App",
+    "category": "生活",
+    "scene": "定期清理空调内部积灰，减少异味和细菌滋生",
+    "steps": [
+      "确保空调处于关机状态，若遥控器有“清洁”键，长按3秒以上启动；若无独立按键，尝试同时按住“辅热”和“定时”键3秒以上。",
+      "观察遥控器屏幕显示“自动清洁”字样即表示启动成功，或通过米家App查看实时清洁进度。",
+      "等待约30分钟让自清洁过程自然完成，期间无需其他操作。"
+    ],
+    "tip": "建议最长不超过三个月启动一次自清洁功能，具体组合键请以产品说明书或遥控器后盖说明为准。",
+    "source_label": "小米官方帮助中心",
+    "source_url": "https://cdn.cnbj1.fds.api.mi-img.com/ics-resources/articles/6098a19cbd1797fb3ed24ce9.html",
+    "life": true,
+    "visual": {
+      "type": "keycaps",
+      "labels": [
+        "关机状态",
+        "长按清洁键",
+        "辅热+定时"
+      ]
+    },
+    "seed_id": "xiaomi-ac-self-clean",
+    "added_at": "2026-12-24"
+  },
+  {
+    "id": "oura-ring-sleep-score-interpretation",
+    "title": "通过Oura戒指睡眠得分与贡献者优化作息",
+    "tool": "Oura Ring",
+    "platforms": "iOS / Android",
+    "category": "健康",
+    "scene": "适合希望量化睡眠质量、识别影响休息的具体因素并调整生活习惯的用户。",
+    "steps": [
+      "打开Oura应用查看“Sleep Score”，若分数低于70分，说明睡眠状态不佳，需关注生活方式调整；85分以上为最佳状态。",
+      "检查七个“Sleep Contributors”（睡眠贡献者），重点关注显示红色进度条或“pay attention”提示的项目，如总睡眠时长、效率或入睡潜伏期。",
+      "结合夜间HRV和RHR图表及夜间运动数据，观察长期趋势而非单晚数据，例如发现晚间摄入咖啡因导致入睡变慢时，尝试调整作息规律。"
+    ],
+    "tip": "智能戒指估算基于移动、心率等数据，非医疗设备，不能诊断睡眠障碍，建议连续多晚观察模式变化。",
+    "source_label": "Oura Blog",
+    "source_url": "https://ouraring.com/blog/sleep-score/",
+    "life": true,
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "睡眠得分区间",
+        "红色贡献者警示",
+        "夜间HRV趋势"
+      ]
+    },
+    "seed_id": "oura-sleep-score",
+    "added_at": "2026-12-24"
   }
 ]

@@ -5,17 +5,19 @@ export const tagController = {
   // 获取全部标签
   getList: async (req: Request, res: Response) => {
     try {
-      const tags = await prisma.tag.findMany({ orderBy: { name: 'asc' } });
-      // 按已发布文章的标签关联数量统计
-      const published = await prisma.article.findMany({
-        where: { status: 'PUBLISHED' },
-        select: { tags: { select: { id: true } } },
-      });
+      const [tags, rows] = await Promise.all([
+        prisma.tag.findMany({ orderBy: { name: 'asc' } }),
+        prisma.$queryRaw<Array<{ tagId: number; count: number | bigint }>>`
+          SELECT at.B AS tagId, COUNT(DISTINCT at.A) AS count
+          FROM "_ArticleToTag" at
+          INNER JOIN "Article" a ON a.id = at.A
+          WHERE a.status = 'PUBLISHED'
+          GROUP BY at.B
+        `,
+      ]);
       const countMap = new Map<number, number>();
-      for (const article of published) {
-        for (const t of article.tags) {
-          countMap.set(t.id, (countMap.get(t.id) || 0) + 1);
-        }
+      for (const row of rows) {
+        countMap.set(Number(row.tagId), Number(row.count));
       }
       const data = tags.map((tag) => ({
         ...tag,

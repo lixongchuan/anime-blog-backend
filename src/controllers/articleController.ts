@@ -189,7 +189,10 @@ export const articleController = {
         if (!finalSummary) finalSummary = await safeSummary(String(content));
       }
 
-      const tagArray: string[] = Array.isArray(tags) ? tags.slice(0, 10).map((t) => String(t).slice(0, 30)) : [];
+      const hasTags = Array.isArray(tags);
+      const tagArray: string[] = hasTags
+        ? tags.slice(0, 10).map((t: unknown) => String(t).slice(0, 30))
+        : [];
       const catId = categoryId ? parseInt(String(categoryId), 10) : undefined;
       if (status && !['PUBLISHED', 'DRAFT'].includes(status)) {
         return res.status(400).json({ success: false, message: '状态参数不正确' });
@@ -205,13 +208,15 @@ export const articleController = {
           categoryId: Number.isInteger(catId) ? catId : undefined,
           isTop: isTop === undefined ? undefined : Boolean(isTop),
           status,
-          tags: {
-            set: [],
-            connectOrCreate: tagArray.filter(Boolean).map((tagName) => ({
-              where: { name: tagName },
-              create: { name: tagName },
-            })),
-          },
+          ...(hasTags && {
+            tags: {
+              set: [],
+              connectOrCreate: tagArray.filter(Boolean).map((tagName) => ({
+                where: { name: tagName },
+                create: { name: tagName },
+              })),
+            },
+          }),
         },
         include: { tags: true, category: true },
       });

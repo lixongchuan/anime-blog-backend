@@ -1233,7 +1233,8 @@ def extract_readme_command(readme: str) -> str:
         re.I,
     )
     command_re = re.compile(
-        r"(npm |pnpm |yarn |bun |pip |pipx |uv |cargo |go install|brew install|docker run|git clone|curl |wget |npx |deno |uvx |python )"
+        r"(npx |npm (?:install|i|create) |pnpm |yarn |bun |pip install |pipx |uv (?:tool|run|x)|"
+        r"cargo install |go install |brew install |docker run |curl -fsSL |wget .*install|deno run |uvx )"
     )
     for idx, match in enumerate(matches):
         title = match.group(2).strip()
@@ -1272,7 +1273,7 @@ def fetch_topical_tip(blocked: set[str]) -> dict[str, Any] | None:
                 continue
             desc_match = re.search(r'<p[^>]*>(.*?)</p>', art, flags=re.S)
             desc = strip_html(desc_match.group(1)) if desc_match else ""
-            if len(desc) < 12:
+            if len(desc) < 20:
                 continue
             try:
                 readme_resp = http_request(
@@ -1397,6 +1398,7 @@ def build_tips_facts(date_str: str, date_compact: str) -> tuple[dict[str, Any], 
 
     card_payload = [
         {
+            "id": t.get("id") or "",
             "title": t["title"],
             "tool": t["tool"],
             "platforms": t["platforms"],
@@ -1620,15 +1622,26 @@ def make_plain_summary(edition: str, facts: dict[str, Any]) -> str:
     return truncate(f"今日晚报：{len(images)} 张动漫壁纸精选资源{obs_note}。", 140)
 
 
+def draft_assets_exist(draft: Draft) -> bool:
+    """检查 tips 草稿正文引用的本地 /uploads 资源是否仍然存在。"""
+    if draft.edition != "tips":
+        return True
+    for match in re.finditer(r"/uploads/(daily/[^\s)\]\"']+\.(?:svg|webp|png|jpg|jpeg))", draft.content, re.I):
+        rel = match.group(1)
+        if not (UPLOAD_DIR / rel).exists():
+            logger.warning("草稿引用的本地资源不存在：/uploads/%s", rel)
+            return False
+    return True
+
+
 def prepare_draft(edition: str, date_str: str, date_cn: str, date_compact: str, prompts: dict[str, str], *, force: bool = False) -> Draft:
     if not force:
         existing = load_draft(date_str, edition)
         if existing:
-            logger.info("复用 %s %s 已有草稿", date_str, edition)
-            # 复用时再做一次结构校验，避免旧草稿不兼容
-            facts_validator = None  # 无事实时仅基础校验略过；仍需标题与正文存在
-            if existing.content and existing.title and existing.tokens:
+            if existing.content and existing.title and existing.tokens and draft_assets_exist(existing):
+                logger.info("复用 %s %s 已有草稿", date_str, edition)
                 return existing
+            logger.warning("草稿 %s %s 缺少本地图片资源或内容不完整，将重新生成", date_str, edition)
 
     used = load_seen_tokens() | tokens_from_drafts(date_str, exclude_edition=edition)
     used_before = set(used)

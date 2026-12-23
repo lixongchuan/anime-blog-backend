@@ -66,3 +66,21 @@ python3 scripts/daily-digest.py --dry-run --edition tips --force
 | `PUBLIC_BASE_URL` | `https://sak.bupang.site` | 预览链接域名 |
 
 依赖：`requests`、`Pillow`（当前系统已安装）。
+
+
+## 自动扩充技巧库
+
+- 种子：`scripts/tool-tips-seeds.json`（官方帮助页直链 + 主题/分类/平台提示）
+- 提示词：`scripts/expand-tip-prompt.md`（只允许依据页面文本提取 + 二次事实复核）
+- 脚本：`scripts/expand-tip-library.py`
+- 流程：抓取官方页面正文（HTMLParser 去导航/脚注）→ AI 提取单条技巧 JSON → AI 事实复核（步骤必须有来源支持）→ 字段/长度/禁用词/去重/来源 HTTP 200 校验 → 试渲染 SVG 卡片并 XML 解析 → 备份旧库 → 原子写入 `tool-tips-library.json`
+- 失败处理：单个种子失败自动跳过；若没有任何通过条目则不改库；AI 余额/网络失败不会破坏现有库（已通过的条目仍可安全写入）
+- 定时：`/etc/cron.d/anime-blog-tips-expand` 每周日 04:30 执行 `--target-life 28 --max-add 8`；日志 `/var/log/anime-blog-tips-expand.log` 与 `blog-data/daily-digest/expand.log`
+- 当前状态：生活技巧 28 条（达标），种子 13 个已用 8 个，剩余 5 个待 AI 余额恢复后可按需继续扩充（apple 睡眠定时目录页/Google 医疗记录/Chrome 同步/Chrome 丢失设备/Windows 设备管理器驱动更新）
+
+```bash
+cd /root/my-blog/anime-blog-backend
+python3 scripts/expand-tip-library.py --stats
+python3 scripts/expand-tip-library.py --dry-run --target-life 28 --max-add 3
+python3 scripts/expand-tip-library.py --target-life 28 --max-add 8
+```
