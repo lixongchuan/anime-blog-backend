@@ -184,7 +184,7 @@ PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://sak.bupang.site").rstrip
 ADMIN_TOKEN = (os.getenv("ADMIN_TOKEN") or "").strip()
 DIGEST_CATEGORY = os.getenv("DIGEST_CATEGORY", "每日简报").strip() or "每日简报"
 DIGEST_TIPS_CATEGORY = os.getenv("DIGEST_TIPS_CATEGORY", "工具技巧").strip() or "工具技巧"
-TIP_REPEAT_DAYS = int(os.getenv("DIGEST_TIP_REPEAT_DAYS", "5") or 5)
+TIP_REPEAT_DAYS = int(os.getenv("DIGEST_TIP_REPEAT_DAYS", "9") or 9)
 DIGEST_STATUS = os.getenv("DIGEST_STATUS", "PUBLISHED").strip().upper() or "PUBLISHED"
 AI_BASE_URL = os.getenv("AI_BASE_URL", "https://api-inference.modelscope.cn/v1").rstrip("/")
 AI_API_KEY = (os.getenv("AI_API_KEY") or os.getenv("MODELSCOPE_API_KEY") or "").strip()
@@ -1381,6 +1381,9 @@ def build_tips_facts(date_str: str, date_compact: str) -> tuple[dict[str, Any], 
     # 若没有当日新工具，则再补 1 条通用技巧，保证总共 3 条（至少 2 条）。
     life_pool = [t for t in library if t.get("life")]
     general_pool = [t for t in library if not t.get("life")]
+    available_life = [t for t in life_pool if f"tip:{t['id']}" not in blocked]
+    if len(available_life) < 4:
+        logger.warning("生活技巧库可用条目仅剩 %d 条，建议向 tool-tips-library.json 补充新技巧", len(available_life))
 
     pick_tips(life_pool, 2, seed=0, diverse=True)
     if len(selected) < 3:

@@ -60,7 +60,7 @@ python3 scripts/daily-digest.py --dry-run --edition tips --force
 | `DIGEST_ENABLE_THINKING` | `0` | 是否启用推理思考（默认关闭以提速） |
 | `DIGEST_CATEGORY` | `每日简报` | 三版日报分类 |
 | `DIGEST_TIPS_CATEGORY` | `工具技巧` | 工具技巧分类 |
-| `DIGEST_TIP_REPEAT_DAYS` | `5` | 技巧库重复间隔天数 |
+| `DIGEST_TIP_REPEAT_DAYS` | `9` | 技巧库重复间隔天数（20 条生活技巧 × 2 条/天） |
 | `DIGEST_STATUS` | `PUBLISHED` | 发布状态（可设 `DRAFT`） |
 | `BLOG_BASE_URL` | `http://127.0.0.1:3000` | 博客 API 地址 |
 | `PUBLIC_BASE_URL` | `https://sak.bupang.site` | 预览链接域名 |
