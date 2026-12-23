@@ -6,12 +6,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>🌸 我的二次元小屋</title>
     
-    <!-- 引入圆润英文字体和霞鹜文楷 -->
+    <!-- 引入圆润英文字体和霞鹜文楷：非阻塞加载，避免 Google Fonts 不可达时拖慢首屏 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=LXGW+WenKai+TC:wght@300;400;700&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="/assets/index-C85KiRE8.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CzYDIl-u.css">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=LXGW+WenKai+TC:wght@300;400;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    >
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=LXGW+WenKai+TC:wght@300;400;700&display=swap"
+        rel="stylesheet"
+      >
+    </noscript>
+
+    <!-- 仅首页预加载 Hero LCP 图（根据视口选桌面/移动版本） -->
+    <script>
+      (function () {
+        var path = window.location.pathname;
+        if (path !== '/' && path !== '/index.html') return;
+        var mobile = window.matchMedia('(max-width: 767px)').matches;
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.type = 'image/webp';
+        link.setAttribute('fetchpriority', 'high');
+        link.setAttribute('imagesizes', '100vw');
+        link.setAttribute('imagesrcset', mobile
+          ? '/hero/hero-mobile-720.webp 720w, /hero/hero-mobile-1080.webp 1080w'
+          : '/hero/hero-desktop-1280.webp 1280w, /hero/hero-desktop-1920.webp 1920w');
+        document.head.appendChild(link);
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-DtflepOM.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-ORhf6MZ1.css">
   </head>
   <body>
     <!-- Vue 核心挂载点 -->
