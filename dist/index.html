@@ -5,6 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>🌸 我的二次元小屋</title>
+
+    <!-- 首页加载完成前保持深色底，避免先闪出一片白 -->
+    <style>
+      html.home-loading,
+      html.home-loading body {
+        background-color: #140d18;
+      }
+    </style>
+    <script>
+      if (location.pathname === '/' || location.pathname === '/index.html') {
+        document.documentElement.classList.add('home-loading');
+      }
+    </script>
     
     <!-- 引入圆润英文字体和霞鹜文楷：非阻塞加载，避免 Google Fonts 不可达时拖慢首屏 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,8 +53,8 @@
         document.head.appendChild(link);
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-C7HTuCRT.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-D3vTCVeG.css">
+    <script type="module" crossorigin src="/assets/index-Dx_wjh2V.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DodkqNoe.css">
   </head>
   <body>
     <!-- Vue 核心挂载点 -->
