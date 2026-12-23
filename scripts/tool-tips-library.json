@@ -1,0 +1,482 @@
+[
+  {
+    "id": "win-clipboard-history",
+    "title": "复制记录不怕丢：用 Win + V 打开剪贴板历史",
+    "tool": "Windows 11",
+    "platforms": "Windows 10 / 11",
+    "category": "电脑",
+    "scene": "刚复制的内容被下一段文字覆盖，或者需要一次粘贴多条内容时。",
+    "steps": [
+      "按 Win + V 打开剪贴板历史；首次使用按提示点击“开启”。",
+      "用方向键或鼠标选中之前复制过的文字、链接或图片，按 Enter 粘贴。",
+      "在 设置 > 系统 > 剪贴板 里可以固定常用条目、清除历史，或开启跨设备同步。"
+    ],
+    "tip": "常复制的邮箱、地址或常用命令可以点右侧图钉固定，会一直留在列表顶部。",
+    "source_label": "Microsoft 支持 · Windows 帮助",
+    "source_url": "https://support.microsoft.com/zh-cn/windows",
+    "visual": {
+      "type": "keycaps",
+      "keys": [
+        "Win",
+        "V"
+      ],
+      "caption": "剪贴板历史"
+    }
+  },
+  {
+    "id": "win-snip-ocr",
+    "title": "截图后直接提取文字：Win + Shift + S 的隐藏用法",
+    "tool": "Windows 11 截图工具",
+    "platforms": "Windows 11",
+    "category": "电脑",
+    "scene": "网页或图片里的文字不能复制，想把它们变成可编辑文本时。",
+    "steps": [
+      "按 Win + Shift + S 框选要截取的区域，右下角会弹出截图通知。",
+      "点击通知打开“截图工具”，选择工具栏里的“文本操作”。",
+      "框选或点击“复制所有文本”，即可把识别结果粘贴到文档或聊天框。"
+    ],
+    "tip": "识别前把图片或窗口放大一些，中英文混排的准确率会更高。",
+    "source_label": "Microsoft 支持 · Windows 帮助",
+    "source_url": "https://support.microsoft.com/zh-cn/windows",
+    "visual": {
+      "type": "keycaps",
+      "keys": [
+        "Win",
+        "Shift",
+        "S"
+      ],
+      "caption": "截图 + 文本识别"
+    }
+  },
+  {
+    "id": "win-snap-layouts",
+    "title": "窗口排得整整齐齐：Win + Z 调出贴靠布局",
+    "tool": "Windows 11",
+    "platforms": "Windows 11",
+    "category": "电脑",
+    "scene": "一边看资料一边写东西，手动拖动窗口总是对不齐。",
+    "steps": [
+      "打开要并排的窗口，按 Win + Z 调出贴靠布局面板。",
+      "用鼠标点选一种两栏或三栏布局，窗口会自动贴到对应位置。",
+      "把其他窗口拖到空位，Windows 会给出可贴靠区域的提示。"
+    ],
+    "tip": "先把鼠标悬停在窗口的最大化按钮上，也能直接呼出同一套布局。",
+    "source_label": "Microsoft 支持 · Windows 帮助",
+    "source_url": "https://support.microsoft.com/zh-cn/windows",
+    "visual": {
+      "type": "window",
+      "layout": "split",
+      "labels": [
+        "文档",
+        "参考资料"
+      ]
+    }
+  },
+  {
+    "id": "mac-quick-look",
+    "title": "不打开软件也能预览：Mac 空格键快速查看",
+    "tool": "macOS 快速查看",
+    "platforms": "macOS",
+    "category": "电脑",
+    "scene": "想快速确认文件内容，又不想等大型软件打开。",
+    "steps": [
+      "在访达（Finder）里选中一个文件。",
+      "按空格键打开快速查看，方向键可在同文件夹内的文件之间切换。",
+      "按 Esc 关闭预览；选中多项文件时可以一次预览整组。"
+    ],
+    "tip": "在快速查看窗口里可以直接用触控板双指缩放图片，或用“标记”做简单批注。",
+    "source_label": "Apple 支持 · Mac 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/mac-help/welcome/mac",
+    "visual": {
+      "type": "keycaps",
+      "keys": [
+        "Space"
+      ],
+      "caption": "快速查看"
+    }
+  },
+  {
+    "id": "mac-continuity-camera",
+    "title": "iPhone 当 Mac 摄像头：连续互通相机快速插入照片",
+    "tool": "macOS 连续互通相机",
+    "platforms": "macOS + iPhone",
+    "category": "电脑",
+    "scene": "需要在文档里放一张纸质材料或白板照片，手机拍完还得传来传去。",
+    "steps": [
+      "确保 iPhone 与 Mac 登录同一个 Apple 账户、开启蓝牙和 Wi‑Fi，并靠近 Mac。",
+      "在备忘录、邮件或支持插入菜单的 Mac App 中点击“插入/附件”，选择“从 iPhone 导入/拍照”。",
+      "用 iPhone 拍下内容并点击“使用照片”，图片会直接插入当前文档。"
+    ],
+    "tip": "也可以把 iPhone 放在支架上当 Mac 的连续互通摄像头，在视频会议里选择它作为摄像头。",
+    "source_label": "Apple 支持 · Mac 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/mac-help/welcome/mac",
+    "visual": {
+      "type": "flow",
+      "labels": [
+        "iPhone 拍照",
+        "点击使用照片",
+        "插入当前文档"
+      ]
+    }
+  },
+  {
+    "id": "iphone-subject-lift",
+    "title": "照片主体一键抠出：iPhone 长按即可提取",
+    "tool": "iOS 照片",
+    "platforms": "iPhone / iPad（iOS 16 及以上）",
+    "category": "手机",
+    "scene": "想把人像或宠物从照片里单独抠出来做贴纸或素材。",
+    "steps": [
+      "在“照片”App 打开一张主体清晰、背景不太杂的图片。",
+      "用手指长按照片中的主体，等待边缘出现发光描边。",
+      "点击“拷贝”粘贴到备忘录或聊天软件，或点击“共享”选择“存储图像”得到透明背景图片。"
+    ],
+    "tip": "主体与背景颜色接近时，先把图片放大再长按，边缘识别会更干净。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "长按主体",
+        "拷贝 / 共享"
+      ]
+    }
+  },
+  {
+    "id": "iphone-live-text",
+    "title": "照片和相机里的文字也能复制：实况文本",
+    "tool": "iOS 实况文本",
+    "platforms": "iPhone / iPad",
+    "category": "手机",
+    "scene": "收到一张包含地址、账号或书单的图片，想复制文字却只能手打。",
+    "steps": [
+      "在“照片”里打开图片，或在相机取景框对准文字，长按画面中的文字。",
+      "拖动蓝色选择点选中需要的文字，点击“拷贝”。",
+      "也可以点击“查询”“翻译”，或直接粘贴到备忘录和聊天框。"
+    ],
+    "tip": "相机取景时右下角会出现实况文本按钮，点一下可以直接选取整段文字。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "长按文字",
+        "拷贝 / 翻译"
+      ]
+    }
+  },
+  {
+    "id": "chrome-tab-search",
+    "title": "标签页开太多找不到：Chrome 标签页搜索",
+    "tool": "Google Chrome",
+    "platforms": "Windows / macOS / ChromeOS",
+    "category": "浏览器",
+    "scene": "同时开了十几个标签页，想切回某个页面却只能一个个翻。",
+    "steps": [
+      "在 Chrome 按 Ctrl + Shift + A（Mac 为 Cmd + Shift + A）。",
+      "在弹出的“搜索标签页”框里输入标题或网址片段。",
+      "用方向键选中目标标签页并按 Enter，即可直接跳转。"
+    ],
+    "tip": "标签页搜索还能看到最近关闭的页面，误关后可以从列表里找回。",
+    "source_label": "Google Chrome 帮助中心",
+    "source_url": "https://support.google.com/chrome/?hl=zh-Hans",
+    "visual": {
+      "type": "keycaps",
+      "keys": [
+        "Ctrl",
+        "Shift",
+        "A"
+      ],
+      "caption": "搜索标签页"
+    }
+  },
+  {
+    "id": "chrome-tab-groups",
+    "title": "把标签页按项目收好：Chrome 标签页分组",
+    "tool": "Google Chrome",
+    "platforms": "Windows / macOS / ChromeOS",
+    "category": "浏览器",
+    "scene": "查资料、写方案、看后台各自开了一串标签页，混在一起很乱。",
+    "steps": [
+      "右键任意标签页，选择“添加到新组”，给分组命名并选一个颜色。",
+      "拖动其他相关标签页到分组标题上，松开即可加入同一组。",
+      "点击分组标题可折叠或展开；右键选择“保存分组”，下次可从书签栏恢复。"
+    ],
+    "tip": "把“工作 / 学习 / 临时”拆成三个颜色分组，切换任务时折叠无关分组。",
+    "source_label": "Google Chrome 帮助中心",
+    "source_url": "https://support.google.com/chrome/?hl=zh-Hans",
+    "visual": {
+      "type": "window",
+      "layout": "tabs",
+      "labels": [
+        "工作",
+        "学习",
+        "临时"
+      ]
+    }
+  },
+  {
+    "id": "edge-read-aloud",
+    "title": "眼睛累了让浏览器读给你听：Edge 大声朗读",
+    "tool": "Microsoft Edge",
+    "platforms": "Windows / macOS / Android / iOS",
+    "category": "浏览器",
+    "scene": "长文章不想一直盯着屏幕，或想边做家务边“听”文章。",
+    "steps": [
+      "在 Edge 打开文章页，点击地址栏右侧的“大声朗读”图标，或右键页面选择“大声朗读”。",
+      "在弹出的朗读工具栏里切换播放/暂停、语速和声音。",
+      "选中正文中的一段文字再点击朗读，可以只读选中部分。"
+    ],
+    "tip": "朗读工具栏里可以切换声音和语言，读外文长文时很有用。",
+    "source_label": "Microsoft 支持 · Microsoft Edge",
+    "source_url": "https://support.microsoft.com/zh-cn/microsoft-edge",
+    "visual": {
+      "type": "window",
+      "layout": "reader",
+      "labels": [
+        "大声朗读",
+        "语速 / 声音"
+      ]
+    }
+  },
+  {
+    "id": "ai-prompt-formula",
+    "title": "让 AI 少说废话：四句话写清需求",
+    "tool": "通用 AI 对话工具",
+    "platforms": "ChatGPT / Claude / 通义 / DeepSeek 等",
+    "category": "AI",
+    "scene": "AI 回答太空泛，反复追问还是抓不到重点。",
+    "steps": [
+      "第一句写角色或背景：“你是我的数据分析助理，我在做……”。",
+      "第二句写目标与输出格式：“请输出 5 条要点，每条不超过 30 字”。",
+      "第三句加限制：“只根据我给的材料，不要编造数据”；第四句给一个示例或补充偏好。"
+    ],
+    "tip": "如果结果不满意，直接指出哪一条不对、缺了什么，比笼统说“再优化一下”有效得多。",
+    "source_label": "OpenAI 文档 · Prompt engineering",
+    "source_url": "https://platform.openai.com/docs/guides/prompt-engineering",
+    "visual": {
+      "type": "flow",
+      "labels": [
+        "角色 / 背景",
+        "目标 / 格式",
+        "限制 / 示例"
+      ]
+    }
+  },
+  {
+    "id": "ai-verify-uncertainty",
+    "title": "让 AI 标注不确定：先问证据再下结论",
+    "tool": "通用 AI 对话工具",
+    "platforms": "ChatGPT / Claude / DeepSeek 等",
+    "category": "AI",
+    "scene": "需要 AI 帮忙查资料、做判断，但担心它一本正经地编造。",
+    "steps": [
+      "在问题最后加一句：“请区分已确认事实与推测，不确定的地方直接标注‘不确定’。”",
+      "要求列出依据或来源链接，再让它给出结论。",
+      "对关键数字、日期、引语，点击来源或自行搜索复核。"
+    ],
+    "tip": "把 AI 的回答当作初稿和线索，不要当作最终事实核验结果。",
+    "source_label": "OpenAI 文档 · Prompt engineering",
+    "source_url": "https://platform.openai.com/docs/guides/prompt-engineering",
+    "visual": {
+      "type": "flow",
+      "labels": [
+        "提问",
+        "标注不确定",
+        "核对来源"
+      ]
+    }
+  },
+  {
+    "id": "excel-flash-fill",
+    "title": "Excel 不用逐行写公式：Ctrl + E 快速填充",
+    "tool": "Microsoft Excel",
+    "platforms": "Excel 2013 及以上 / Microsoft 365",
+    "category": "办公",
+    "scene": "按已有列拆分姓名、提取手机号后缀或拼接固定格式，不想写复杂公式。",
+    "steps": [
+      "在目标列第一行手动输入一个示例结果。",
+      "选中该列紧邻数据的区域，按 Ctrl + E（Mac 为 Control + E 或按提示使用快速填充）。",
+      "检查自动填充的结果，个别不对的行手动修正后再次按 Ctrl + E。"
+    ],
+    "tip": "快速填充是按示例找规律，结果仍需抽查；规律不稳定时改用 TEXTSPLIT、LEFT 等函数更可靠。",
+    "source_label": "Microsoft 支持 · Excel 帮助",
+    "source_url": "https://support.microsoft.com/zh-cn/excel",
+    "visual": {
+      "type": "grid",
+      "labels": [
+        "示例",
+        "快速填充",
+        "结果核对"
+      ]
+    }
+  },
+  {
+    "id": "excel-table-filter",
+    "title": "表格浏览不迷路：冻结首行 + 一键筛选",
+    "tool": "Microsoft Excel",
+    "platforms": "Windows / macOS / Web",
+    "category": "办公",
+    "scene": "表格几百行，往下翻就忘了列名，找某个值还要肉眼扫。",
+    "steps": [
+      "选中表格任意单元格，按 Ctrl + T 把区域转为“表格”（自动带筛选按钮）。",
+      "点击“视图 > 冻结窗格 > 冻结首行”，滚动时表头保持可见。",
+      "点击列标题旁的筛选箭头，按值或颜色筛选；按 Ctrl + Shift + L 可快速开关筛选。"
+    ],
+    "tip": "用“表格”而不是普通区域，新增数据行时公式和格式会自动扩展。",
+    "source_label": "Microsoft 支持 · Excel 帮助",
+    "source_url": "https://support.microsoft.com/zh-cn/excel",
+    "visual": {
+      "type": "grid",
+      "labels": [
+        "Ctrl + T",
+        "冻结首行",
+        "筛选"
+      ]
+    }
+  },
+  {
+    "id": "word-nav-pane",
+    "title": "长文档来回跳：Word 导航窗格",
+    "tool": "Microsoft Word",
+    "platforms": "Word 桌面版 / Microsoft 365",
+    "category": "办公",
+    "scene": "报告几十页，想跳到某一节要不停滚动。",
+    "steps": [
+      "给各级标题应用“标题 1 / 标题 2”等样式。",
+      "点击“视图 > 导航窗格”，或按 Ctrl + F 后切到标题页签。",
+      "在导航窗格点击章节标题即可跳转；拖动标题还能调整文档结构顺序。"
+    ],
+    "tip": "先统一用标题样式再写目录：引用 > 目录 > 自动目录，更新页码只需右键更新域。",
+    "source_label": "Microsoft 支持 · Word 帮助",
+    "source_url": "https://support.microsoft.com/zh-cn/word",
+    "visual": {
+      "type": "flow",
+      "labels": [
+        "标题样式",
+        "导航窗格",
+        "一键跳转"
+      ]
+    }
+  },
+  {
+    "id": "github-search-qualifiers",
+    "title": "GitHub 找项目别靠运气：搜索限定符组合",
+    "tool": "GitHub 搜索",
+    "platforms": "Web",
+    "category": "开发",
+    "scene": "想找某个语言、近期仍活跃的高星项目，搜索结果却太杂。",
+    "steps": [
+      "在搜索框输入关键词，例如 `cli language:Go stars:>1000`。",
+      "加时间条件缩小到最近活跃：`pushed:>2025-01-01`（日期按需替换）。",
+      "用 `path:` 限定代码文件位置（如 `path:src language:TypeScript`），用 `is:issue is:open` 找待解决问题。"
+    ],
+    "tip": "搜索语法可以组合使用；登录后还可以用 Advanced search 图形界面拼条件。",
+    "source_label": "GitHub Docs · 搜索语法",
+    "source_url": "https://docs.github.com/zh/search-github/getting-started-with-searching-on-github/understanding-the-search-syntax",
+    "visual": {
+      "type": "terminal",
+      "lines": [
+        "cli language:Go stars:>1000",
+        "pushed:>2025-01-01",
+        "path:src language:TypeScript"
+      ]
+    }
+  },
+  {
+    "id": "vscode-multi-cursor",
+    "title": "VS Code 一次改多处：多光标与下一个匹配",
+    "tool": "Visual Studio Code",
+    "platforms": "Windows / macOS / Linux",
+    "category": "开发",
+    "scene": "同一变量名散落在十几行，想一起改名或补参数。",
+    "steps": [
+      "选中一个词，按 Ctrl + D（Mac 为 Cmd + D）选中下一个相同匹配，连续按可累加多个光标。",
+      "或用 Alt + 点击（Mac 为 Option + 点击）手动添加光标，同时编辑多处。",
+      "按 Ctrl + Alt + 向下/向上箭头添加列光标；按 Esc 退出多光标。"
+    ],
+    "tip": "按 Ctrl + Shift + L 会把当前文件里全部匹配都加进光标，适合全局统一改一处短词，用前记得确认范围。",
+    "source_label": "Visual Studio Code 官方文档",
+    "source_url": "https://code.visualstudio.com/docs/getstarted/tips-and-tricks",
+    "visual": {
+      "type": "keycaps",
+      "keys": [
+        "Ctrl",
+        "D"
+      ],
+      "caption": "选择下一个匹配"
+    }
+  },
+  {
+    "id": "shell-ctrl-r",
+    "title": "终端命令忘词了：Ctrl + R 反向搜索历史",
+    "tool": "Bash / Zsh 终端",
+    "platforms": "macOS / Linux / WSL",
+    "category": "开发",
+    "scene": "记得之前敲过一条长命令，但翻上箭头翻到眼花。",
+    "steps": [
+      "在终端按 Ctrl + R，输入命令里的任意片段。",
+      "继续按 Ctrl + R 在更早的匹配里切换；找到后按 Enter 执行。",
+      "按左右方向键可把历史命令调出来先改再执行；按 Ctrl + G 取消搜索。"
+    ],
+    "tip": "在 ~/.zshrc 或 ~/.bashrc 里绑定 history-search 键（如上下箭头按前缀搜索）会更好用。",
+    "source_label": "MIT Missing Semester · Shell Tools",
+    "source_url": "https://missing.csail.mit.edu/2020/shell-tools/",
+    "visual": {
+      "type": "terminal",
+      "lines": [
+        "按 Ctrl + R",
+        "输入命令片段",
+        "Enter 执行"
+      ]
+    }
+  },
+  {
+    "id": "chrome-password-checkup",
+    "title": "密码有没有泄露：Chrome 密码安全检查",
+    "tool": "Google Chrome 密码管理工具",
+    "platforms": "Chrome 桌面端 / Android / iOS",
+    "category": "隐私",
+    "scene": "账号密码重复使用多年，想快速知道哪些需要更换。",
+    "steps": [
+      "在 Chrome 打开“密码管理工具”（设置 > 自动填充和密码 > 密码管理工具）。",
+      "点击“检查”或“密码安全检查”，系统会提示弱密码、重复使用或已泄露的密码。",
+      "对标记的账号逐个改为长随机密码并开启两步验证。"
+    ],
+    "tip": "不要为不同网站复用同一个密码；使用密码管理器生成和保存随机密码更安全。",
+    "source_label": "Google Chrome 帮助 · 密码管理",
+    "source_url": "https://support.google.com/chrome/answer/95606?hl=zh-Hans",
+    "visual": {
+      "type": "window",
+      "layout": "security",
+      "labels": [
+        "密码安全检查",
+        "弱密码 / 重复 / 泄露"
+      ]
+    }
+  },
+  {
+    "id": "browser-print-pdf",
+    "title": "网页存成干净 PDF：打印预览里去掉广告和侧栏",
+    "tool": "浏览器打印",
+    "platforms": "Chrome / Edge / Safari",
+    "category": "办公",
+    "scene": "想把文章留档或发给别人，直接复制又丢排版。",
+    "steps": [
+      "在网页按 Ctrl + P（Mac 为 Cmd + P）打开打印预览。",
+      "目标打印机选择“另存为 PDF”，设置纵向/横向与边距，按需取消页眉页脚。",
+      "如果页面广告多，先用阅读模式或沉浸式阅读器打开再打印；确认预览后点击保存。"
+    ],
+    "tip": "打印前在预览里逐页检查分页；长表格选“横向”和“适应页面”可避免列被截断。",
+    "source_label": "Google Chrome 帮助中心",
+    "source_url": "https://support.google.com/chrome/?hl=zh-Hans",
+    "visual": {
+      "type": "window",
+      "layout": "print",
+      "labels": [
+        "打印预览",
+        "另存为 PDF"
+      ]
+    }
+  }
+]

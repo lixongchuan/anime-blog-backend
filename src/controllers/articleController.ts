@@ -43,6 +43,8 @@ export const articleController = {
       const page = clampInt(req.query.page, 1, 1, 10_000);
       const pageSize = clampInt(req.query.pageSize, 10, 1, 50);
       const categoryId = req.query.categoryId ? parseInt(String(req.query.categoryId), 10) : undefined;
+      const q = String(req.query.q || '').trim().slice(0, 60);
+      const tag = String(req.query.tag || '').trim().slice(0, 30);
 
       // 普通访客强制只能看已发布文章，避免草稿泄露
       const status = isAdmin(req) ? String(req.query.status || 'PUBLISHED') : 'PUBLISHED';
@@ -50,7 +52,20 @@ export const articleController = {
         return res.status(400).json({ success: false, message: '状态参数不正确' });
       }
 
-      const where = { status, categoryId: Number.isInteger(categoryId) ? categoryId : undefined };
+      const where: any = {
+        status,
+        categoryId: Number.isInteger(categoryId) ? categoryId : undefined,
+      };
+      if (tag) {
+        where.tags = { some: { name: tag } };
+      }
+      if (q) {
+        where.OR = [
+          { title: { contains: q } },
+          { summary: { contains: q } },
+          { tags: { some: { name: { contains: q } } } },
+        ];
+      }
 
       const [total, viewsAgg, articles] = await Promise.all([
         prisma.article.count({ where }),

@@ -5,12 +5,26 @@ export const categoryController = {
   // 获取全部分类（附带该分类下的文章数量）
   getList: async (req: Request, res: Response) => {
     try {
-      const categories = await prisma.category.findMany({
-        orderBy: { sort: 'desc' },
-        include: { _count: { select: { articles: true } } } // 统计文章数
-      });
-      res.json({ success: true, data: categories });
+      const [categories, counts] = await Promise.all([
+        prisma.category.findMany({ orderBy: { sort: 'desc' } }),
+        prisma.article.groupBy({
+          by: ['categoryId'],
+          where: { status: 'PUBLISHED' },
+          _count: { _all: true },
+        }),
+      ]);
+      const countMap = new Map<number, number>();
+      for (const row of counts) {
+        if (row.categoryId != null) countMap.set(row.categoryId, row._count._all);
+      }
+      const data = categories.map((cat) => ({
+        ...cat,
+        articleCount: countMap.get(cat.id) || 0,
+        _count: { articles: countMap.get(cat.id) || 0 },
+      }));
+      res.json({ success: true, data });
     } catch (error) {
+      console.error(error);
       res.status(500).json({ success: false, message: '获取分类失败' });
     }
   },

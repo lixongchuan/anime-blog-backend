@@ -51,23 +51,30 @@ BROWSER_UA = (
     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 )
 
-EDITIONS = ("morning", "noon", "evening")
-EDITION_LABELS = {"morning": "早报", "noon": "午报", "evening": "晚报"}
+EDITIONS = ("morning", "noon", "evening", "tips")
+EDITION_LABELS = {"morning": "早报", "noon": "午报", "evening": "晚报", "tips": "工具小技巧"}
 EDITION_SUBTITLES = {
     "morning": "科技与 Hacker News",
     "noon": "热点榜单观察",
     "evening": "图集资源与今日观察",
+    "tips": "每天 2–3 个实用工具技巧",
 }
 EDITION_TAGS = {
     "morning": ["日报", "科技", "Hacker News", "晚点"],
     "noon": ["日报", "热点"],
     "evening": ["日报", "图集", "观察"],
+    "tips": ["工具", "技巧", "效率"],
 }
 EDITION_PROMPT_KEYS = {
     "morning": "EDITION_MORNING",
     "noon": "EDITION_NOON",
     "evening": "EDITION_EVENING",
+    "tips": "EDITION_TIPS",
 }
+TIP_BANNED_EXTRA = [
+    r"YYDS", r"绝绝子", r"保姆级", r"手把手", r"闭眼入", r"黑科技",
+    r"神器", r"炸裂", r"必看", r"全网最", r"爽翻", r"震惊",
+]
 
 BANNED_PATTERNS = [
     r"值得注意的是",
@@ -116,6 +123,7 @@ LENGTH_RANGES = {
     "morning": (800, 2600),
     "noon": (700, 2800),
     "evening": (600, 2200),
+    "tips": (450, 2800),
 }
 
 
@@ -175,6 +183,8 @@ BLOG_BASE_URL = os.getenv("BLOG_BASE_URL", "http://127.0.0.1:3000").rstrip("/")
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://sak.bupang.site").rstrip("/")
 ADMIN_TOKEN = (os.getenv("ADMIN_TOKEN") or "").strip()
 DIGEST_CATEGORY = os.getenv("DIGEST_CATEGORY", "每日简报").strip() or "每日简报"
+DIGEST_TIPS_CATEGORY = os.getenv("DIGEST_TIPS_CATEGORY", "工具技巧").strip() or "工具技巧"
+TIP_REPEAT_DAYS = int(os.getenv("DIGEST_TIP_REPEAT_DAYS", "5") or 5)
 DIGEST_STATUS = os.getenv("DIGEST_STATUS", "PUBLISHED").strip().upper() or "PUBLISHED"
 AI_BASE_URL = os.getenv("AI_BASE_URL", "https://api-inference.modelscope.cn/v1").rstrip("/")
 AI_API_KEY = (os.getenv("AI_API_KEY") or os.getenv("MODELSCOPE_API_KEY") or "").strip()
@@ -191,6 +201,12 @@ UPLOAD_DIR = BACKEND_DIR / "blog-data" / "uploads"
 DAILY_IMAGE_DIR = UPLOAD_DIR / "daily"
 PREVIEW_DIR = UPLOAD_DIR / "daily-preview"
 PROMPT_PATH = SCRIPT_DIR / "daily-digest-prompt.md"
+TIPS_LIBRARY_PATH = SCRIPT_DIR / "tool-tips-library.json"
+
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from tip_card import generate_tip_cards  # noqa: E402
 
 logger = logging.getLogger("daily-digest")
 
@@ -1015,6 +1031,8 @@ def clean_model_output(text: str) -> str:
 
 
 def validate_article(edition: str, content: str, facts: dict[str, Any]) -> list[str]:
+    if edition == "tips":
+        return validate_tips(content, facts)
     violations: list[str] = []
     required_headings = {
         "morning": ["科技要闻", "Hacker News 精选", "参考来源"],
@@ -1104,11 +1122,300 @@ def validate_article(edition: str, content: str, facts: dict[str, Any]) -> list[
     return violations
 
 
+def validate_tips(content: str, facts: dict[str, Any]) -> list[str]:
+    violations: list[str] = []
+    tips = facts.get("tips") or []
+    if len(tips) not in (2, 3):
+        violations.append(f"工具技巧数量 {len(tips)} 不在 2–3 条范围")
+
+    if not re.search(r"(?m)^##\s*参考来源", content):
+        violations.append("缺少 ## 参考来源")
+
+    headings = list(re.finditer(r"(?m)^##\s*技巧\s*0*(\d+)\s*[｜|]\s*(.+)$", content))
+    if len(headings) != len(tips):
+        violations.append(f"技巧标题数量 {len(headings)} 与事实 {len(tips)} 不一致")
+
+    for idx, tip in enumerate(tips, start=1):
+        image_url = tip.get("image_url") or ""
+        if image_url and image_url not in content:
+            violations.append(f"技巧 {idx} 缺少配图：{image_url}")
+
+        block = ""
+        if idx - 1 < len(headings):
+            start = headings[idx - 1].end()
+            end = headings[idx].start() if idx < len(headings) else len(content)
+            block = content[start:end]
+            if "## 参考来源" in block:
+                block = block.split("## 参考来源", 1)[0]
+
+        if not block:
+            violations.append(f"技巧 {idx} 缺少正文段落")
+            continue
+        if image_url and image_url not in block:
+            violations.append(f"技巧 {idx} 配图不在对应技巧段落内")
+        for label in ("适合场景", "怎么做", "小提示", "适用平台"):
+            if label not in block:
+                violations.append(f"技巧 {idx} 缺少「{label}」")
+        steps = len(re.findall(r"(?m)^\s*\d+[.、)]\s+\S", block))
+        if steps < 2:
+            violations.append(f"技巧 {idx} 操作步骤少于 2 步")
+        source_url = tip.get("source_url") or ""
+        if source_url and source_url not in block:
+            violations.append(f"技巧 {idx} 缺少来源链接：{source_url}")
+
+    # 全局禁止词（含工具技巧夸张营销词）
+    hit_words: set[str] = set()
+    for pattern in list(BANNED_PATTERNS) + TIP_BANNED_EXTRA:
+        m = re.search(pattern, content, re.I)
+        if m and m.group(0) not in hit_words:
+            hit_words.add(m.group(0))
+            violations.append(f"出现禁用/夸张表达：{m.group(0)}")
+
+    if re.search(r"(?m)^\s*(?:\*\*)?解读[：:]", content):
+        violations.append("工具技巧版面不需要“解读：”段落，每条写到延伸阅读链接即可")
+
+    if content.count("！") + len(re.findall(r"!(?!\[)", content)) > 1:
+        violations.append("感叹号超过 1 个")
+
+    zh_len = len(re.findall(r"[\u4e00-\u9fff]", content))
+    lo, hi = LENGTH_RANGES["tips"]
+    if zh_len < lo or zh_len > hi:
+        violations.append(f"中文字数 {zh_len} 不在建议范围 {lo}–{hi}")
+
+    if "## 参考来源" in content:
+        tail = content.split("## 参考来源", 1)[1]
+        if len(re.findall(r"https?://", tail)) < max(1, len(tips)):
+            violations.append("参考来源链接数量不足，需列出每条技巧的来源")
+    return violations
+
+
+def load_tips_library() -> list[dict[str, Any]]:
+    try:
+        data = json.loads(TIPS_LIBRARY_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise DigestError(f"技巧库读取失败: {exc}") from exc
+    if not isinstance(data, list) or not data:
+        raise DigestError("技巧库为空或格式错误")
+    required = ("id", "title", "tool", "platforms", "category", "scene", "steps", "tip", "source_url")
+    tips: list[dict[str, Any]] = []
+    for row in data:
+        if not isinstance(row, dict):
+            continue
+        if not all(row.get(k) for k in required):
+            continue
+        steps = row.get("steps")
+        if not isinstance(steps, list) or len(steps) < 2:
+            continue
+        row["source_label"] = row.get("source_label") or "官方文档"
+        row["visual"] = row.get("visual") if isinstance(row.get("visual"), dict) else {"type": "window"}
+        tips.append(row)
+    if len(tips) < 2:
+        raise DigestError("技巧库可用条目不足 2 条")
+    return tips
+
+
+def recent_tip_tokens(date_str: str, days: int) -> set[str]:
+    state = load_state()
+    cutoff = (datetime.strptime(date_str, "%Y-%m-%d") - timedelta(days=max(1, days) - 1)).strftime("%Y-%m-%d")
+    tokens: set[str] = set()
+    for token, day in (state.get("seen") or {}).items():
+        if token.startswith("tip:") and isinstance(day, str) and day >= cutoff:
+            tokens.add(token)
+    return tokens
+
+
+def extract_readme_command(readme: str) -> str:
+    """只从 Quick Start / Usage / 安装等章节里提取可执行的快速开始命令。"""
+    heading_re = re.compile(r"(?m)^(#{1,4})\s*(.+?)\s*$")
+    matches = list(heading_re.finditer(readme))
+    allowed_heading = re.compile(
+        r"quick\s*start|getting\s*started|usage|install|安装|快速开始|快速上手|使用方法|运行|how\s*to\s*use",
+        re.I,
+    )
+    command_re = re.compile(
+        r"(npm |pnpm |yarn |bun |pip |pipx |uv |cargo |go install|brew install|docker run|git clone|curl |wget |npx |deno |uvx |python )"
+    )
+    for idx, match in enumerate(matches):
+        title = match.group(2).strip()
+        if not allowed_heading.search(title):
+            continue
+        body_end = matches[idx + 1].start() if idx + 1 < len(matches) else len(readme)
+        body = readme[match.end():body_end]
+        for block in re.findall(r"```[^\n]*\n(.*?)```", body, flags=re.S):
+            for raw_line in block.splitlines():
+                line = raw_line.strip()
+                if not line or line.startswith("#") or line.startswith("//"):
+                    continue
+                if command_re.search(line) and len(line) > 6:
+                    return truncate(re.sub(r"\s+", " ", line), 96)
+    return ""
+
+def fetch_topical_tip(blocked: set[str]) -> dict[str, Any] | None:
+    """GitHub Trending 当日工具：仅当能拿到可执行命令/说明时才作为技巧候选。"""
+    try:
+        resp = http_request(
+            "GET",
+            "https://github.com/trending?since=daily",
+            timeout=20,
+            retries=1,
+            headers={"User-Agent": BROWSER_UA, "Accept": "text/html,application/xhtml+xml"},
+        )
+        articles = re.findall(r'<article[^>]*class="[^"]*Box-row[^"]*"[^>]*>(.*?)</article>', resp.text, flags=re.S)
+        for art in articles[:6]:
+            repo_match = re.search(r'<h2[^>]*>.*?<a[^>]+href="/([^"/]+)/([^"/]+)"', art, flags=re.S)
+            if not repo_match:
+                continue
+            owner, name = repo_match.group(1).strip(), repo_match.group(2).strip()
+            repo = f"{owner}/{name}"
+            token = f"tip:trending:{repo.lower()}"
+            if token in blocked:
+                continue
+            desc_match = re.search(r'<p[^>]*>(.*?)</p>', art, flags=re.S)
+            desc = strip_html(desc_match.group(1)) if desc_match else ""
+            if len(desc) < 12:
+                continue
+            try:
+                readme_resp = http_request(
+                    "GET",
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/README.md",
+                    timeout=15,
+                    retries=0,
+                    headers={"User-Agent": USER_AGENT},
+                )
+                readme = readme_resp.text or ""
+            except Exception:
+                continue
+            command = extract_readme_command(readme)
+            if not command:
+                continue
+            repo_url = f"https://github.com/{repo}"
+            return {
+                "id": f"trending-{owner}-{name}".lower().replace("_", "-"),
+                "title": f"今日新工具：{repo} 的快速上手命令",
+                "tool": repo,
+                "platforms": "开发工具 / 开源项目",
+                "category": "开发",
+                "scene": f"GitHub Trending 当日上榜项目：{truncate(desc, 80)}",
+                "steps": [
+                    f"在终端按 README 的快速开始命令执行：{command}",
+                    "按项目 README 补充环境变量、配置或依赖后运行",
+                    "试用前先查看 README 的 Requirements 与 License，确认符合自己的环境",
+                ],
+                "tip": f"这是 {truncate(desc, 60)}；项目来自 GitHub Trending，命令来自 README，实际以仓库文档为准。",
+                "source_label": "GitHub Trending",
+                "source_url": repo_url,
+                "visual": {"type": "terminal", "lines": [command, "查看 README 快速开始"]},
+                "topical": True,
+                "token": token,
+            }
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("今日热点工具抓取失败: %s", exc)
+    return None
+
+
+def build_tips_facts(date_str: str, date_compact: str) -> tuple[dict[str, Any], list[str], str]:
+    library = load_tips_library()
+    blocked = recent_tip_tokens(date_str, TIP_REPEAT_DAYS) | tokens_from_drafts(date_str)
+    tokens: list[str] = []
+    selected: list[dict[str, Any]] = []
+
+    topical = fetch_topical_tip(blocked)
+    if topical:
+        selected.append(topical)
+        tokens.append(topical["token"])
+        blocked.add(topical["token"])
+        logger.info("今日热点工具入选：%s", topical["tool"])
+
+    # 常青技巧按日期轮换 + 分类尽量分散
+    unused = [dict(t) for t in library if f"tip:{t['id']}" not in blocked]
+    if len(unused) < (3 - len(selected)):
+        # 库里条目耗尽时放宽到未被今天草稿占用的条目
+        today_draft_tokens = tokens_from_drafts(date_str)
+        unused = [dict(t) for t in library if f"tip:{t['id']}" not in today_draft_tokens]
+
+    if not unused:
+        if len(selected) < 2:
+            raise DigestError("工具技巧库暂时没有可用条目")
+    else:
+        day_ordinal = datetime.strptime(date_str, "%Y-%m-%d").toordinal()
+        rotate = day_ordinal % len(unused)
+        ordered = unused[rotate:] + unused[:rotate]
+        need = max(0, 3 - len(selected))
+        picked_cats: set[str] = set()
+        picked_ids: set[str] = set()
+
+        def add_pick(item: dict[str, Any]) -> None:
+            picked_ids.add(item["id"])
+            picked_cats.add(item.get("category") or "")
+            selected.append(item)
+            tokens.append(f"tip:{item['id']}")
+
+        # 第一轮优先不同分类
+        for item in ordered:
+            if len(selected) >= 3 or need <= 0:
+                break
+            if item["id"] in picked_ids:
+                continue
+            if (item.get("category") or "") in picked_cats:
+                continue
+            add_pick(item)
+            need -= 1
+        # 第二轮补齐到 3 条（或至少 2 条）
+        if len(selected) < 2 or (len(selected) < 3 and len(unused) >= 3):
+            for item in ordered:
+                if len(selected) >= 3:
+                    break
+                if item["id"] in picked_ids:
+                    continue
+                add_pick(item)
+
+    if len(selected) < 2:
+        raise DigestError("工具技巧数量不足 2 条")
+    selected = selected[:3]
+
+    card_payload = [
+        {
+            "title": t["title"],
+            "tool": t["tool"],
+            "platforms": t["platforms"],
+            "category": t["category"],
+            "scene": t["scene"],
+            "tip": t["tip"],
+            "visual": t.get("visual") or {},
+        }
+        for t in selected
+    ]
+    image_urls = generate_tip_cards(date_compact, card_payload, DAILY_IMAGE_DIR)
+
+    facts_tips = []
+    for idx, (tip, image_url) in enumerate(zip(selected, image_urls), start=1):
+        facts_tips.append(
+            {
+                "index": idx,
+                "title": tip["title"],
+                "tool": tip["tool"],
+                "platforms": tip["platforms"],
+                "category": tip["category"],
+                "scene": tip["scene"],
+                "steps": tip["steps"][:4],
+                "tip": tip["tip"],
+                "source_label": tip.get("source_label") or "官方文档",
+                "source_url": tip["source_url"],
+                "image_url": image_url,
+            }
+        )
+    facts = {"date": content_date_cn(date_str), "tips": facts_tips}
+    note = f"工具技巧 {len(facts_tips)} 条（" + "、".join(t["tool"] for t in selected) + "）"
+    return facts, tokens, note
+
+
 def facts_summary_for_log(edition: str, facts: dict[str, Any]) -> str:
     if edition == "morning":
         return f"tech={len(facts.get('tech') or [])}, hn={len(facts.get('hackernews') or [])}"
     if edition == "noon":
         return f"platforms={[(p['name'], len(p.get('items') or [])) for p in facts.get('platforms') or []]}, focus={len(facts.get('focus') or [])}"
+    if edition == "tips":
+        return f"tips={len(facts.get('tips') or [])}"
     return f"images={len(facts.get('images') or [])}, observations={len(facts.get('observations') or [])}"
 
 
@@ -1266,11 +1573,17 @@ def tokens_from_drafts(date_str: str, exclude_edition: str | None = None) -> set
     return tokens
 
 
-def title_for(edition: str, date_cn: str) -> str:
+def title_for(edition: str, date_cn: str, tip_count: int | None = None) -> str:
+    if edition == "tips":
+        n = tip_count or 3
+        return f"工具小技巧 · {date_cn} 晚间版｜{n} 个让日常更顺手的实用方法"
     return f"每日简报 · {date_cn} {EDITION_LABELS[edition]}｜{EDITION_SUBTITLES[edition]}"
 
 
 def make_plain_summary(edition: str, facts: dict[str, Any]) -> str:
+    if edition == "tips":
+        titles = [t.get("title", "") for t in (facts.get("tips") or []) if t.get("title")]
+        return truncate("今日工具小技巧：" + "；".join(titles) + "。", 140)
     if edition == "morning":
         tech_titles = [t.get("title", "") for t in (facts.get("tech") or []) if t.get("title")]
         hn = facts.get("hackernews") or []
@@ -1298,27 +1611,34 @@ def prepare_draft(edition: str, date_str: str, date_cn: str, date_compact: str, 
     used = load_seen_tokens() | tokens_from_drafts(date_str, exclude_edition=edition)
     used_before = set(used)
 
-    if edition == "morning":
+    if edition == "tips":
+        facts, tokens, note = build_tips_facts(date_str, date_compact)
+        cover_url = facts["tips"][0]["image_url"] if facts.get("tips") else None
+        draft_tokens = tokens
+    elif edition == "morning":
         facts, tokens, note = build_morning_facts(date_str, used)
         cover_url = None
+        draft_tokens = sorted(t for t in used if t not in used_before or t in tokens)
     elif edition == "noon":
         facts, tokens, note = build_noon_facts(date_str, used)
         cover_url = None
+        draft_tokens = sorted(t for t in used if t not in used_before or t in tokens)
     else:
         facts, tokens, note = build_evening_facts(date_str, date_compact, used)
         images = facts.get("images") or []
         cover_url = images[0]["local_url"] if images else None
+        draft_tokens = sorted(t for t in used if t not in used_before or t in tokens)
 
     logger.info("版面 %s 事实：%s | %s", edition, facts_summary_for_log(edition, facts), note)
     content = generate_article(edition, facts, prompts)
-    title = title_for(edition, date_cn)
+    title = title_for(edition, date_cn, len(facts.get("tips") or []) if edition == "tips" else None)
     draft = Draft(
         edition=edition,
         date_str=date_str,
         date_cn=date_cn,
         title=title,
         content=content,
-        tokens=sorted(t for t in used if t not in used_before or t in tokens),
+        tokens=draft_tokens,
         tags=EDITION_TAGS[edition],
         cover_url=cover_url,
         source_note=note,
@@ -1355,7 +1675,7 @@ def api_request(method: str, path: str, *, use_admin: bool = False, **kwargs: An
     return data
 
 
-def ensure_category(name: str) -> int:
+def ensure_category(name: str, desc: str = "", sort: int = 99) -> int:
     data = api_request("GET", "/api/categories")
     for cat in data.get("data") or []:
         if cat.get("name") == name:
@@ -1364,7 +1684,11 @@ def ensure_category(name: str) -> int:
         "POST",
         "/api/categories",
         use_admin=True,
-        json={"name": name, "desc": "每日科技、热点榜单、Hacker News 与图集资源简报", "sort": 99},
+        json={
+            "name": name,
+            "desc": desc or "每日科技、热点榜单、Hacker News 与图集资源简报",
+            "sort": sort,
+        },
     )
     category = created.get("data") or {}
     if not category.get("id"):
@@ -1409,7 +1733,18 @@ def publish_draft(draft: Draft, state: dict[str, Any]) -> int:
     if already_published(draft, state):
         logger.info("版面 %s 今天已发布，跳过：%s", draft.edition, draft.title)
         return -1
-    category_id = ensure_category(DIGEST_CATEGORY)
+    if draft.edition == "tips":
+        category_id = ensure_category(
+            DIGEST_TIPS_CATEGORY,
+            "每天 2–3 个好玩、实用、贴合当下的工具使用小技巧",
+            98,
+        )
+    else:
+        category_id = ensure_category(
+            DIGEST_CATEGORY,
+            "每日科技、热点榜单、Hacker News 与图集资源简报",
+            99,
+        )
     payload = {
         "title": draft.title,
         "content": draft.content,
@@ -1434,7 +1769,18 @@ def publish_draft(draft: Draft, state: dict[str, Any]) -> int:
 def test_publish(draft: Draft) -> None:
     before = api_request("GET", "/api/articles?pageSize=1", use_admin=True)
     total_before = (before.get("data") or {}).get("total", 0)
-    category_id = ensure_category(DIGEST_CATEGORY)
+    if draft.edition == "tips":
+        category_id = ensure_category(
+            DIGEST_TIPS_CATEGORY,
+            "每天 2–3 个好玩、实用、贴合当下的工具使用小技巧",
+            98,
+        )
+    else:
+        category_id = ensure_category(
+            DIGEST_CATEGORY,
+            "每日科技、热点榜单、Hacker News 与图集资源简报",
+            99,
+        )
     payload = {
         "title": f"[测试] {draft.title}",
         "content": draft.content,
@@ -1462,7 +1808,7 @@ def test_publish(draft: Draft) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="每日自动简报发布")
-    parser.add_argument("--edition", choices=("morning", "noon", "evening", "all"), default="all", help="版面")
+    parser.add_argument("--edition", choices=("morning", "noon", "evening", "tips", "all"), default="all", help="版面")
     parser.add_argument("--dry-run", action="store_true", help="只生成预览与草稿缓存，不发布")
     parser.add_argument("--publish-now", action="store_true", help="立即正式发布（同默认正式运行）")
     parser.add_argument("--test-publish", action="store_true", help="创建临时草稿并删除，验证发布链路")
