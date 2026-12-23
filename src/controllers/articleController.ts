@@ -109,7 +109,7 @@ export const articleController = {
   /** 3. 创建文章（管理员） */
   create: async (req: Request, res: Response) => {
     try {
-      const { title, content, coverUrl, categoryId, isTop, status, tags } = req.body || {};
+      const { title, content, coverUrl, categoryId, isTop, status, tags, summary } = req.body || {};
       const cleanTitle = String(title || '').trim().slice(0, 200);
       const cleanContent = String(content || '');
       if (!cleanTitle || !cleanContent) {
@@ -123,7 +123,8 @@ export const articleController = {
       }
 
       const finalCoverUrl = coverUrl || extractFirstImageFromMarkdown(cleanContent);
-      const aiSummary = await safeSummary(cleanContent);
+      const cleanSummary = typeof summary === 'string' ? summary.replace(/\s+/g, ' ').trim().slice(0, 240) : '';
+      const aiSummary = cleanSummary || (await safeSummary(cleanContent));
       const tagArray: string[] = Array.isArray(tags) ? tags.slice(0, 10).map((t) => String(t).slice(0, 30)) : [];
       const catId = categoryId ? parseInt(String(categoryId), 10) : undefined;
 
@@ -160,17 +161,17 @@ export const articleController = {
       if (!Number.isInteger(id)) {
         return res.status(400).json({ success: false, message: '文章 ID 不正确' });
       }
-      const { title, content, coverUrl, categoryId, isTop, status, tags } = req.body || {};
+      const { title, content, coverUrl, categoryId, isTop, status, tags, summary } = req.body || {};
 
       let finalCoverUrl = coverUrl;
-      let finalSummary: string | undefined;
+      let finalSummary: string | undefined = typeof summary === 'string' && summary.trim() ? summary.replace(/\s+/g, ' ').trim().slice(0, 240) : undefined;
 
       if (content) {
         if (String(content).length > 500_000) {
           return res.status(413).json({ success: false, message: '正文太长了' });
         }
         if (!finalCoverUrl) finalCoverUrl = extractFirstImageFromMarkdown(String(content));
-        finalSummary = await safeSummary(String(content));
+        if (!finalSummary) finalSummary = await safeSummary(String(content));
       }
 
       const tagArray: string[] = Array.isArray(tags) ? tags.slice(0, 10).map((t) => String(t).slice(0, 30)) : [];
