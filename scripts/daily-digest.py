@@ -1326,48 +1326,67 @@ def build_tips_facts(date_str: str, date_compact: str) -> tuple[dict[str, Any], 
         blocked.add(topical["token"])
         logger.info("今日热点工具入选：%s", topical["tool"])
 
-    # 常青技巧按日期轮换 + 分类尽量分散
-    unused = [dict(t) for t in library if f"tip:{t['id']}" not in blocked]
-    if len(unused) < (3 - len(selected)):
-        # 库里条目耗尽时放宽到未被今天草稿占用的条目
-        today_draft_tokens = tokens_from_drafts(date_str)
-        unused = [dict(t) for t in library if f"tip:{t['id']}" not in today_draft_tokens]
+    day_ordinal = datetime.strptime(date_str, "%Y-%m-%d").toordinal()
+    picked_ids: set[str] = set()
+    picked_cats: set[str] = set()
 
-    if not unused:
-        if len(selected) < 2:
-            raise DigestError("工具技巧库暂时没有可用条目")
-    else:
-        day_ordinal = datetime.strptime(date_str, "%Y-%m-%d").toordinal()
-        rotate = day_ordinal % len(unused)
-        ordered = unused[rotate:] + unused[:rotate]
-        need = max(0, 3 - len(selected))
-        picked_cats: set[str] = set()
-        picked_ids: set[str] = set()
+    def add_pick(item: dict[str, Any]) -> None:
+        if item["id"] in picked_ids:
+            return
+        picked_ids.add(item["id"])
+        picked_cats.add(item.get("category") or "")
+        selected.append(item)
+        tokens.append(f"tip:{item['id']}")
+        blocked.add(f"tip:{item['id']}")
 
-        def add_pick(item: dict[str, Any]) -> None:
-            picked_ids.add(item["id"])
-            picked_cats.add(item.get("category") or "")
-            selected.append(item)
-            tokens.append(f"tip:{item['id']}")
-
-        # 第一轮优先不同分类
-        for item in ordered:
-            if len(selected) >= 3 or need <= 0:
-                break
-            if item["id"] in picked_ids:
-                continue
-            if (item.get("category") or "") in picked_cats:
-                continue
-            add_pick(item)
-            need -= 1
-        # 第二轮补齐到 3 条（或至少 2 条）
-        if len(selected) < 2 or (len(selected) < 3 and len(unused) >= 3):
+    def pick_tips(pool: list[dict[str, Any]], count: int, seed: int, diverse: bool = True) -> int:
+        available = [
+            dict(t)
+            for t in pool
+            if t["id"] not in picked_ids and f"tip:{t['id']}" not in blocked
+        ]
+        added = 0
+        if available:
+            rotate = (day_ordinal + seed) % len(available)
+            ordered = available[rotate:] + available[:rotate]
+            if diverse:
+                for item in ordered:
+                    if added >= count:
+                        break
+                    if (item.get("category") or "") in picked_cats:
+                        continue
+                    add_pick(item)
+                    added += 1
             for item in ordered:
-                if len(selected) >= 3:
+                if added >= count:
                     break
                 if item["id"] in picked_ids:
                     continue
                 add_pick(item)
+                added += 1
+        # 最近去重窗口把条目都用完时，从剩余未选条目里兜底，保证版面有 2–3 条
+        if added < count:
+            rotate = (day_ordinal + seed + 1) % max(1, len(pool))
+            fallback = pool[rotate:] + pool[:rotate]
+            for item in fallback:
+                if added >= count:
+                    break
+                if item["id"] in picked_ids:
+                    continue
+                add_pick(dict(item))
+                added += 1
+        return added
+
+    # 每条 tips 文章：1 条 GitHub/当日新工具（可选）+ 2 条生活实用技巧；
+    # 若没有当日新工具，则再补 1 条通用技巧，保证总共 3 条（至少 2 条）。
+    life_pool = [t for t in library if t.get("life")]
+    general_pool = [t for t in library if not t.get("life")]
+
+    pick_tips(life_pool, 2, seed=0, diverse=True)
+    if len(selected) < 3:
+        pick_tips(general_pool, 3 - len(selected), seed=1, diverse=True)
+    if len(selected) < 2:
+        pick_tips(life_pool, 2 - len(selected), seed=2, diverse=False)
 
     if len(selected) < 2:
         raise DigestError("工具技巧数量不足 2 条")

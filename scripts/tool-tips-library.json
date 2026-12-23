@@ -21,7 +21,8 @@
         "V"
       ],
       "caption": "剪贴板历史"
-    }
+    },
+    "life": true
   },
   {
     "id": "win-snip-ocr",
@@ -46,7 +47,8 @@
         "S"
       ],
       "caption": "截图 + 文本识别"
-    }
+    },
+    "life": true
   },
   {
     "id": "win-snap-layouts",
@@ -70,7 +72,8 @@
         "文档",
         "参考资料"
       ]
-    }
+    },
+    "life": true
   },
   {
     "id": "mac-quick-look",
@@ -93,7 +96,8 @@
         "Space"
       ],
       "caption": "快速查看"
-    }
+    },
+    "life": true
   },
   {
     "id": "mac-continuity-camera",
@@ -140,7 +144,8 @@
         "长按主体",
         "拷贝 / 共享"
       ]
-    }
+    },
+    "life": true
   },
   {
     "id": "iphone-live-text",
@@ -163,7 +168,8 @@
         "长按文字",
         "拷贝 / 翻译"
       ]
-    }
+    },
+    "life": true
   },
   {
     "id": "chrome-tab-search",
@@ -453,7 +459,8 @@
         "密码安全检查",
         "弱密码 / 重复 / 泄露"
       ]
-    }
+    },
+    "life": true
   },
   {
     "id": "browser-print-pdf",
@@ -476,6 +483,306 @@
       "labels": [
         "打印预览",
         "另存为 PDF"
+      ]
+    },
+    "life": true
+  },
+  {
+    "id": "pay-auto-renew",
+    "life": true,
+    "title": "自动续费悄悄扣钱：定期清理免密支付与自动扣款",
+    "tool": "微信 / 支付宝",
+    "platforms": "iPhone / Android",
+    "category": "安全",
+    "scene": "视频会员、网盘或试用期结束后忘记取消，每月被自动扣费。",
+    "steps": [
+      "在微信和支付宝的“支付设置”中查找“自动续费 / 免密支付 / 自动扣款”，逐个查看已签约服务。",
+      "对不再需要的服务点进去选择“关闭服务/解约”；路径名称可能随版本更新略有差异。",
+      "同时打开 App Store（设置 > Apple 账户 > 订阅）或安卓应用商店的订阅管理，检查是否还有试用期自动续费。"
+    ],
+    "tip": "关闭自动续费不等于自动退款；已经被扣的费用需要到对应服务订单页另行申请。",
+    "source_label": "支付宝帮助中心",
+    "source_url": "https://help.alipay.com/",
+    "visual": {
+      "type": "flow",
+      "labels": [
+        "查支付设置",
+        "关闭免密/续费",
+        "查应用订阅"
+      ]
+    }
+  },
+  {
+    "id": "photo-remove-location",
+    "life": true,
+    "title": "分享照片前关掉位置信息：别让照片暴露住址",
+    "tool": "iPhone 照片",
+    "platforms": "iPhone / iPad",
+    "category": "隐私",
+    "scene": "把家里、孩子或证件照片发给别人前，担心照片里带着拍摄地点。",
+    "steps": [
+      "在“照片”App 打开要分享的照片，点左下角“共享”。",
+      "在共享面板顶部点“选项”，关闭“位置信息”，再选择发送对象或 App。",
+      "在照片上滑出的信息面板里可以查看拍摄地点；发社交平台前也可用截图/重新保存去掉元数据。"
+    ],
+    "tip": "位置藏在照片元数据里，肉眼看不出；关闭共享位置只影响本次分享，不会删除原图。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "共享",
+        "选项",
+        "关闭位置"
+      ]
+    }
+  },
+  {
+    "id": "medical-id",
+    "life": true,
+    "title": "紧急时刻能救命：设置医疗急救卡与紧急联系人",
+    "tool": "iPhone 健康",
+    "platforms": "iPhone",
+    "category": "安全",
+    "scene": "手机锁屏时需要让急救人员看到过敏史、用药和紧急联系人。",
+    "steps": [
+      "打开“健康”App，点击右上角头像，选择“医疗急救卡”。",
+      "填写血型、过敏史、用药和紧急联系人，并打开“锁定时显示”。",
+      "在“SOS 紧急联络”中添加紧急联系人，了解连按侧边按钮 5 次或同时按住侧边按钮与音量键呼救。"
+    ],
+    "tip": "医疗急救卡在锁屏界面左下角“紧急情况”里也能查看，填写后建议定期更新。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "医疗急救卡",
+        "锁定时显示"
+      ]
+    }
+  },
+  {
+    "id": "notes-scan-doc",
+    "life": true,
+    "title": "手机就是扫描仪：备忘录扫描文稿自动裁边",
+    "tool": "iPhone 备忘录",
+    "platforms": "iPhone / iPad",
+    "category": "生活",
+    "scene": "需要把纸质合同、发票或课堂笔记变成清晰的 PDF。",
+    "steps": [
+      "打开“备忘录”新建或进入一条笔记，点击相机图标，选择“扫描文稿”。",
+      "把文稿放在纯色背景上，相机自动识别边缘后会裁切并去除阴影；也可手动调整四角。",
+      "连续扫描多页后点“存储”，再点右上角“共享”导出为 PDF。"
+    ],
+    "tip": "背景越干净、光线越均匀，自动裁边越准；拍歪了可以点缩略图逐页重新裁剪。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "扫描文稿",
+        "自动裁边",
+        "导出 PDF"
+      ]
+    }
+  },
+  {
+    "id": "offline-maps",
+    "life": true,
+    "title": "出门没信号也不迷路：地图 App 下载离线地图",
+    "tool": "iPhone 地图",
+    "platforms": "iPhone（iOS 17 及以上）",
+    "category": "出行",
+    "scene": "去郊区、山里或境外旅行前，担心没有网络无法导航。",
+    "steps": [
+      "打开“地图”App，搜索要去的城市或地区，点开区域详情。",
+      "点击“下载”把该区域离线地图保存到手机。",
+      "出发前确认下载完成；没有网络时仍可查看道路、地点和基本路线。"
+    ],
+    "tip": "离线地图不会自动更新实时路况和公交信息，出发前在有网时检查一遍路线并保存关键地点。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "搜索城市",
+        "下载离线地图",
+        "离线导航"
+      ]
+    }
+  },
+  {
+    "id": "duplicate-photos",
+    "life": true,
+    "title": "相册越来越满：用“重复项目”合并重复照片",
+    "tool": "iPhone 照片",
+    "platforms": "iPhone（iOS 16 及以上）",
+    "category": "生活",
+    "scene": "同一张照片保存了多次，相册占空间又难整理。",
+    "steps": [
+      "打开“照片”App，进入底部“实用工具”或相簿列表，找到“重复项目”。",
+      "点进一组重复照片，查看系统识别出的多张相同或相似照片。",
+      "选择保留画质最好的一张，点击“合并”；确认后再处理下一组。"
+    ],
+    "tip": "合并后保留的照片会留在原相簿中，删除的副本可从“最近删除”保留 30 天再自动清除。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "实用工具",
+        "重复项目",
+        "合并"
+      ]
+    }
+  },
+  {
+    "id": "focus-mode",
+    "life": true,
+    "title": "减少打断：设置专注模式的允许通知名单",
+    "tool": "iPhone 专注模式",
+    "platforms": "iPhone / iPad",
+    "category": "生活",
+    "scene": "工作、学习或睡觉时，消息通知不停弹出，很难集中注意力。",
+    "steps": [
+      "打开“设置 > 专注模式”，选择“勿扰模式 / 工作 / 睡眠”或新建一个专注模式。",
+      "在“允许通知”里只保留重要联系人或常用 App，其余通知静音。",
+      "设置自动开启时间；需要时在控制中心长按专注模式快速切换。"
+    ],
+    "tip": "把“工作”和“个人”各设一个专注模式，允许名单不同，切换时不会漏掉真正重要的消息。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "flow",
+      "labels": [
+        "设置专注模式",
+        "自定允许通知",
+        "按计划开启"
+      ]
+    }
+  },
+  {
+    "id": "text-replacement",
+    "life": true,
+    "title": "常用信息不重复打字：键盘“文本替换”快捷短语",
+    "tool": "iPhone 键盘",
+    "platforms": "iPhone / iPad",
+    "category": "生活",
+    "scene": "经常要输入邮箱、地址或常用招呼语，每次手打很麻烦。",
+    "steps": [
+      "打开“设置 > 通用 > 键盘 > 文本替换”。",
+      "点击右上角“+”新建替换：输入“输入码”（例如 @@），再输入完整短语（如邮箱或地址）。",
+      "以后在任意输入框键入输入码，候选词里出现完整短语后点一下即可上屏。"
+    ],
+    "tip": "输入码尽量用不会和日常拼音或英文冲突的组合；证件号等敏感信息不建议放在文本替换里。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "keycaps",
+      "keys": [
+        "@",
+        "@"
+      ],
+      "caption": "文本替换"
+    }
+  },
+  {
+    "id": "medication-reminder",
+    "life": true,
+    "title": "按时吃药不再忘：健康 App 用药提醒",
+    "tool": "iPhone 健康",
+    "platforms": "iPhone（iOS 16 及以上）",
+    "category": "健康",
+    "scene": "自己或家里老人需要每天固定时间服药，容易漏服。",
+    "steps": [
+      "打开“健康”App，进入“用药”或“浏览 > 用药”，点击“添加用药”。",
+      "输入药名和剂量，设置服用时间与频率（每天或按需）。",
+      "开启通知提醒；服药后点“记录”标记已服，避免重复服药。"
+    ],
+    "tip": "同时把药名、剂量和过敏史填进医疗急救卡，紧急就医时信息更完整。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "添加用药",
+        "设置时间",
+        "服药打卡"
+      ]
+    }
+  },
+  {
+    "id": "sos-emergency",
+    "life": true,
+    "title": "紧急求助快捷键：iPhone 紧急 SOS 怎么呼救",
+    "tool": "iPhone 紧急 SOS",
+    "platforms": "iPhone",
+    "category": "安全",
+    "scene": "遇到紧急情况不便打字，或需要快速联系紧急联系人和急救服务。",
+    "steps": [
+      "在“设置 > 紧急 SOS”中确认是否开启“按住侧边按钮拨号”或“连按五次侧边按钮”。",
+      "紧急时可连按侧边按钮 5 次，或同时按住侧边按钮与音量键拖动 SOS 滑块，系统会呼叫当地急救号码。",
+      "在“健康 > 医疗急救卡 > 紧急联系人”中预先添加家人号码，呼救后系统会发送位置提醒。"
+    ],
+    "tip": "不同国家和地区急救号码不同；误触后有倒计时提示，及时取消即可。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "keycaps",
+      "keys": [
+        "侧边键",
+        "×5"
+      ],
+      "caption": "紧急 SOS"
+    }
+  },
+  {
+    "id": "wifi-share",
+    "life": true,
+    "title": "家里来客人：iPhone 靠近就能共享 Wi‑Fi 密码",
+    "tool": "iPhone 无线局域网",
+    "platforms": "iPhone / iPad",
+    "category": "生活",
+    "scene": "朋友来家里想连 Wi‑Fi，不用在路由器上找密码或念一长串字符。",
+    "steps": [
+      "确保自己的 iPhone 已连上该 Wi‑Fi，并把访客的苹果设备靠近自己。",
+      "在访客设备上选择同一 Wi‑Fi 名称，自己的手机会弹出“共享密码”卡片，点“共享密码”。",
+      "如果没有弹出，确认两台设备的蓝牙和 Wi‑Fi 均已开启，再靠近重试。"
+    ],
+    "tip": "此功能适用于苹果设备之间；安卓访客可以临时打开路由器访客网络或手动输入密码。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "flow",
+      "labels": [
+        "已连 Wi‑Fi",
+        "靠近访客设备",
+        "共享密码"
+      ]
+    }
+  },
+  {
+    "id": "phone-storage-clean",
+    "life": true,
+    "title": "手机空间告急：卸载未使用的 App 与清理大文件",
+    "tool": "iPhone 储存空间",
+    "platforms": "iPhone",
+    "category": "生活",
+    "scene": "相册和 App 占用太多空间，手机提示存储空间不足。",
+    "steps": [
+      "打开“设置 > 通用 > iPhone 储存空间”，查看占用最大的项目。",
+      "开启“卸载未使用的 App”，系统会保留文稿和数据，需要时点图标即可重新下载回原状态。",
+      "在“照片”里打开“优化 iPhone 储存空间”，或把旧照片备份到电脑/云端后删除本地大视频。"
+    ],
+    "tip": "“卸载 App”不等于“删除 App”；前者保留数据，后者才会清掉 App 内数据。",
+    "source_label": "Apple 支持 · iPhone 使用手册",
+    "source_url": "https://support.apple.com/zh-cn/guide/iphone/welcome/ios",
+    "visual": {
+      "type": "phone",
+      "labels": [
+        "储存空间",
+        "卸载未使用 App",
+        "优化照片"
       ]
     }
   }
